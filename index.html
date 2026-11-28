@@ -718,6 +718,13 @@
     }
 
     .hidden { display: none !important; }
+
+    @media print {
+      .topbar-actions, .tabs, .filter-bar { display: none !important; }
+      .topbar { position: static; box-shadow: none; }
+      body { background: #fff; color: #000; }
+      .card, .kpi-card { box-shadow: none; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -737,6 +744,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <button class="btn" onclick="window.print()" title="Print or Save as PDF">🖨️ Print / PDF</button>
       <button class="btn" id="btnExportCsv" title="Export filtered visit planner to CSV">⬇ Export CSV</button>
       <button class="btn" id="btnTheme" title="Toggle Dark/Light Mode">🌙 Dark Mode</button>
     </div>
@@ -747,6 +755,7 @@
   <!-- Tabs -->
   <nav class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="overview">Executive Overview</button>
+    <button class="tab-btn" data-tab="batches">IIT / FITT Batches &amp; Master Trainers <span class="tab-count" id="countBatches">102</span></button>
     <button class="tab-btn" data-tab="planner">Visit Planner <span class="tab-count" id="countPlanner">49</span></button>
     <button class="tab-btn" data-tab="crosscheck">Cross-Check &amp; 90-HEI Pipeline <span class="tab-count" style="background:var(--rose-soft);color:var(--rose);">16 Gaps</span></button>
     <button class="tab-btn" data-tab="trainers">Trainer Directory <span class="tab-count">49</span></button>
@@ -942,7 +951,84 @@
     </div>
   </section>
 
-  <!-- TAB 2: VISIT PLANNER -->
+  <!-- TAB 2: IIT / FITT BATCHES & MASTER TRAINERS -->
+  <section id="tab-batches" class="hidden">
+    <div class="kpi-grid" id="batchKpiGrid" style="margin-bottom:18px;"></div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Master Trainer &amp; Program Trainer Workload + M&amp;E Observation Status</h2>
+          <div class="card-subtitle">Aggregated from all 102 active HEI batches • Prioritize high-load trainers with Pending M&amp;E observation</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="bRole" style="padding:6px 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:12.5px;">
+            <option value="ALL">All Roles (Master + Program)</option>
+            <option value="MASTER TRAINER">Master Trainers Only</option>
+            <option value="PROGRAM TRAINER">Program Trainers Only</option>
+          </select>
+          <select id="bPartner" style="padding:6px 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:12.5px;">
+            <option value="ALL">All Partners (LLF + ORION)</option>
+            <option value="LLF">LLF Only</option>
+            <option value="ORION">ORION Only</option>
+          </select>
+          <select id="bPhase" style="padding:6px 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:12.5px;">
+            <option value="ALL">All Phases (1 &amp; 2)</option>
+            <option value="PHASE 1">Phase 1 Only</option>
+            <option value="PHASE 2">Phase 2 Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trainer Name</th>
+              <th>Role</th>
+              <th>Partner</th>
+              <th>Active Batches</th>
+              <th>Students</th>
+              <th>Phone</th>
+              <th>Assigned Colleges</th>
+              <th>M&amp;E Observed?</th>
+            </tr>
+          </thead>
+          <tbody id="trainerWorkloadBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">IIT / FITT Active Batch-Level Explorer (102 Batches)</h2>
+          <div class="card-subtitle">Complete batch schedule, department, timing, start/end dates &amp; MIS verification</div>
+        </div>
+        <span id="batchShowing" class="card-subtitle"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Partner / Role</th>
+              <th>Trainer</th>
+              <th>Institution</th>
+              <th>Prog. / Dept</th>
+              <th>Batch &amp; Phase</th>
+              <th>Students</th>
+              <th>Start → End</th>
+              <th>Timing</th>
+              <th>Verified (PC / MIS)</th>
+            </tr>
+          </thead>
+          <tbody id="batchExplorerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VISIT PLANNER -->
   <section id="tab-planner" class="hidden">
     <div class="card">
       <div class="card-header">
@@ -1778,6 +1864,218 @@ function renderVisualCharts(rows) {
   `;
 }
 
+const BATCHES_102 = [
+  {n:1,p:"LLF",r:"PROGRAM TRAINER",t:"NITHIL DASS",inst:"BANGALORE UNIVERSITY",c:"AI",b:"BATCH 1",d:"MCA",ph:"PHASE 1",s:57,sd:"2026-08-17",ed:"2027-02-17",tm:"03:30 to 04:30",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:2,p:"LLF",r:"PROGRAM TRAINER",t:"NITHIL DASS",inst:"BANGALORE UNIVERSITY",c:"AI",b:"BATCH 2",d:"MCA",ph:"PHASE 1",s:53,sd:"2026-08-17",ed:"2027-02-17",tm:"03:30 to 04:30",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:3,p:"LLF",r:"PROGRAM TRAINER",t:"YATHISH S",inst:"APS COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 1",d:"CSE",ph:"PHASE 1",s:61,sd:"2026-08-17",ed:"2027-03-02",tm:"09:00 to 11:00",pc:"Ganesh",mis:"Naveen Joshi",st:"KARNATAKA"},
+  {n:4,p:"LLF",r:"PROGRAM TRAINER",t:"YATHISH S",inst:"APS COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 3",d:"AIML & CYBER SECURITY",ph:"PHASE 1",s:54,sd:"2026-08-17",ed:"2027-03-02",tm:"01:20 to 03:00",pc:"Ganesh",mis:"Naveen Joshi",st:"KARNATAKA"},
+  {n:5,p:"LLF",r:"PROGRAM TRAINER",t:"MANISH B",inst:"GOVT. FIRST GRADE COLLEGE TUMKUR",c:"AI",b:"BATCH 1",d:"BSC DS",ph:"PHASE 1",s:42,sd:"2026-08-17",ed:"2027-02-12",tm:"12:00 to 01:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:6,p:"LLF",r:"PROGRAM TRAINER",t:"GUNTHALA SANJEEVULU",inst:"GOVT. CITY COLLEGE, NAYAPUL, HYDERABAD",c:"AI",b:"BATCH 1",d:"AIML + DS",ph:"PHASE 1",s:41,sd:"2026-08-17",ed:"2027-02-27",tm:"01:30 to 03:30",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:7,p:"LLF",r:"PROGRAM TRAINER",t:"VEMULA SREENIVASULU",inst:"UNIVERSITY COLLEGE OF ENGINEERING WANAPARTHY",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 1",s:54,sd:"2026-08-17",ed:"2027-02-28",tm:"10:30 to 01:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:8,p:"LLF",r:"PROGRAM TRAINER",t:"VEMULA SREENIVASULU",inst:"UNIVERSITY COLLEGE OF ENGINEERING WANAPARTHY",c:"AI",b:"BATCH 2",d:"AIML",ph:"PHASE 1",s:52,sd:"2026-08-17",ed:"2027-02-28",tm:"10:30 to 01:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:9,p:"LLF",r:"PROGRAM TRAINER",t:"VENNA BHARAT",inst:"MINA INSTITUTE OF ENGINEERING AND TECHNOLOGY FOR WOMEN",c:"AI",b:"BATCH 1",d:"CSE",ph:"PHASE 1",s:48,sd:"2026-08-17",ed:"2027-02-12",tm:"01:50 to 04:30",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:10,p:"LLF",r:"PROGRAM TRAINER",t:"VENNA BHARAT",inst:"MINA INSTITUTE OF ENGINEERING AND TECHNOLOGY FOR WOMEN",c:"AI",b:"BATCH 2",d:"CSE",ph:"PHASE 1",s:46,sd:"2026-08-17",ed:"2027-02-12",tm:"01:50 to 04:30",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:11,p:"LLF",r:"PROGRAM TRAINER",t:"VENNA BHARAT",inst:"MINA INSTITUTE OF ENGINEERING AND TECHNOLOGY FOR WOMEN",c:"AI",b:"BATCH 3",d:"AIML + DS",ph:"PHASE 1",s:45,sd:"2026-08-17",ed:"2027-02-12",tm:"01:50 to 04:30",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:12,p:"LLF",r:"PROGRAM TRAINER",t:"TANYA KUMARI",inst:"DSEU OKHLA 2 CAMPUS",c:"AI",b:"BATCH 2",d:"CS",ph:"PHASE 1",s:54,sd:"2026-08-17",ed:"2027-01-13",tm:"02:00 to 04:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:13,p:"LLF",r:"PROGRAM TRAINER",t:"TANYA KUMARI",inst:"DSEU OKHLA 2 CAMPUS",c:"AI",b:"BATCH 3",d:"MECHATRONICS",ph:"PHASE 1",s:41,sd:"2026-08-17",ed:"2027-01-13",tm:"02:00 to 04:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:14,p:"LLF",r:"PROGRAM TRAINER",t:"VIVEK KUMAR SHRIVASTAVA",inst:"POONA COLLEGE OF ARTS, SCIENCE AND COMMERCE, CAMP, PUNE",c:"AI",b:"BATCH 1",d:"BCA",ph:"PHASE 1",s:70,sd:"2026-08-18",ed:"2026-12-11",tm:"10:00 to 12:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:15,p:"LLF",r:"PROGRAM TRAINER",t:"GUNTHALA SANJEEVULU",inst:"BHASKAR ENGINEERING COLLEGE",c:"AI",b:"BATCH 2",d:"CS+IS+AIML+DS",ph:"PHASE 1",s:64,sd:"2026-08-19",ed:"2027-02-18",tm:"10:00 to 12:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:16,p:"LLF",r:"PROGRAM TRAINER",t:"GANESH KUMAR BHAGAVATH",inst:"SARHAD COLLEGE OF ARTS, SCIENCE AND COMMERCE",c:"AI",b:"BATCH 3",d:"BCA",ph:"PHASE 1",s:43,sd:"2026-08-21",ed:"2027-01-22",tm:"02:00 to 04:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:17,p:"LLF",r:"PROGRAM TRAINER",t:"S N GOKUL SAI",inst:"UNIVERSITY COLLEGE OF ENGINEERING,KANCHEEPURAM",c:"AI",b:"BATCH 2",d:"ECE",ph:"PHASE 1",s:61,sd:"2026-08-28",ed:"2027-03-25",tm:"02:00 to 04:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:18,p:"LLF",r:"PROGRAM TRAINER",t:"S N GOKUL SAI",inst:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 1",s:62,sd:"2026-09-01",ed:"2027-03-17",tm:"02:30 to 04:10",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:19,p:"LLF",r:"PROGRAM TRAINER",t:"S N GOKUL SAI",inst:"UNIVERSITY COLLEGE OF ENGINEERING,KANCHEEPURAM",c:"AI",b:"BATCH 3",d:"CS",ph:"PHASE 1",s:66,sd:"2026-09-01",ed:"2027-03-25",tm:"09:10 to 11:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:20,p:"LLF",r:"PROGRAM TRAINER",t:"PANKAJ KUMAR",inst:"GURUGRAM UNIVERSITY",c:"AI",b:"BATCH 3",d:"IT + ECE",ph:"PHASE 1",s:49,sd:"2026-09-02",ed:"2027-02-05",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:21,p:"LLF",r:"PROGRAM TRAINER",t:"PANKAJ KUMAR",inst:"GURUGRAM UNIVERSITY",c:"AI",b:"BATCH 1",d:"AIML",ph:"PHASE 1",s:50,sd:"2026-09-03",ed:"2027-02-05",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:22,p:"LLF",r:"PROGRAM TRAINER",t:"PANKAJ KUMAR",inst:"GURUGRAM UNIVERSITY",c:"AI",b:"BATCH 2",d:"CDS",ph:"PHASE 1",s:35,sd:"2026-09-03",ed:"2027-02-05",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:23,p:"LLF",r:"PROGRAM TRAINER",t:"A ARUNRAJ",inst:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 1",d:"ECE",ph:"PHASE 2",s:60,sd:"2026-09-04",ed:"2027-03-24",tm:"02:00 to 04:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:24,p:"LLF",r:"PROGRAM TRAINER",t:"A ARUNRAJ",inst:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 2",d:"ECE",ph:"PHASE 2",s:63,sd:"2026-09-04",ed:"2027-03-23",tm:"10:30 to 12:30",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:25,p:"LLF",r:"PROGRAM TRAINER",t:"A ARUNRAJ",inst:"ADHIPARASAKTHI COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 3",d:"ECE + EEE",ph:"PHASE 2",s:73,sd:"2026-09-04",ed:"2027-01-30",tm:"09:25 to 11:25",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:26,p:"LLF",r:"PROGRAM TRAINER",t:"VINITH KUMAR R",inst:"ADHIPARASAKTHI COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 1",s:58,sd:"2026-09-04",ed:"2027-01-30",tm:"01:50 to 03:50",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:27,p:"LLF",r:"PROGRAM TRAINER",t:"VINITH KUMAR R",inst:"ADHIPARASAKTHI COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 2",d:"IT",ph:"PHASE 1",s:58,sd:"2026-09-04",ed:"2027-01-30",tm:"11:30 to 01:30",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:28,p:"LLF",r:"PROGRAM TRAINER",t:"SHAILENDRA KUMAR TIWARI",inst:"KESHAV MAHAVIDYALAYA",c:"AI",b:"BATCH 1",d:"BSC CS",ph:"PHASE 1",s:87,sd:"2026-09-07",ed:"2027-01-14",tm:"01:30 to 04:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:29,p:"LLF",r:"PROGRAM TRAINER",t:"SONU KUMAR",inst:"HINDU GIRLS COLLEGE (SONEPAT) + HINDU COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 1",d:"BSC CS",ph:"PHASE 1",s:48,sd:"2026-09-08",ed:"2027-03-29",tm:"10:00 to 11:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:30,p:"LLF",r:"PROGRAM TRAINER",t:"SONU KUMAR",inst:"HINDU GIRLS COLLEGE (SONEPAT) + HINDU COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 2",d:"B.VOC(IT)",ph:"PHASE 1",s:51,sd:"2026-09-08",ed:"2027-03-29",tm:"10:00 to 11:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:31,p:"LLF",r:"PROGRAM TRAINER",t:"ANUJ KHARE",inst:"GURUGRAM UNIVERSITY",c:"AI",b:"BATCH 3",d:"MCA",ph:"PHASE 1",s:44,sd:"2026-09-11",ed:"2027-02-05",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:32,p:"LLF",r:"PROGRAM TRAINER",t:"ARUN KUMAR SHUKLA",inst:"BHAI PARMANAND INSTITUTE (BPIBS) + AMBEDKAR DSEU",c:"AI",b:"BATCH 1",d:"AIML + DS",ph:"PHASE 1",s:17,sd:"2026-09-14",ed:"2027-01-14",tm:"02:00 to 04:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:33,p:"LLF",r:"PROGRAM TRAINER",t:"AMARNATH T",inst:"P T LEE CHENGALVARAYANAIKAR COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 1",d:"IT",ph:"PHASE 2",s:64,sd:"2026-09-17",ed:"2027-03-02",tm:"11:30 to 01:30",pc:"Imayavaramban",mis:"Naveen Joshi",st:"TAMIL NADU"},
+  {n:34,p:"LLF",r:"PROGRAM TRAINER",t:"AMARNATH T",inst:"P T LEE CHENGALVARAYANAIKAR COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 2",d:"AIML",ph:"PHASE 2",s:54,sd:"2026-09-17",ed:"2027-03-02",tm:"02:00 to 04:00",pc:"Imayavaramban",mis:"Naveen Joshi",st:"TAMIL NADU"},
+  {n:35,p:"LLF",r:"PROGRAM TRAINER",t:"VINITH KUMAR R",inst:"P T LEE CHENGALVARAYANAIKAR COLLEGE OF ENGINEERING",c:"AI",b:"BATCH 3",d:"CS",ph:"PHASE 2",s:58,sd:"2026-09-17",ed:"2027-03-02",tm:"09:30 to 11:30",pc:"Imayavaramban",mis:"Naveen Joshi",st:"TAMIL NADU"},
+  {n:36,p:"LLF",r:"MASTER TRAINER",t:"JALAGAM GERSHOM",inst:"GOVT. DEGREE COLLEGE FOR WOMEN'S BEGUMPET",c:"CLOUD",b:"BATCH 2",d:"BSC CS",ph:"PHASE 2",s:51,sd:"2026-09-18",ed:"2027-02-08",tm:"07:00 to 09:00",pc:"Ayub",mis:"Naveen Joshi",st:"TELANGANA"},
+  {n:37,p:"LLF",r:"MASTER TRAINER",t:"KAPIL RANA",inst:"MAHANAND MISSION HARIJAN COLLEGE",c:"CLOUD",b:"BATCH 2",d:"BCA",ph:"PHASE 2",s:57,sd:"2026-09-21",ed:"2027-01-12",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Naveen Joshi",st:"DELHI NCR"},
+  {n:38,p:"LLF",r:"PROGRAM TRAINER",t:"KRISHNA GHOSH",inst:"INDIRA PRIYADARSHINI GOVT. DEGREE COLLEGE, NAMPALLY",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:49,sd:"2026-09-21",ed:"2027-02-10",tm:"01:00 to 04:00",pc:"Ayub",mis:"Naveen Joshi",st:"TELANGANA"},
+  {n:39,p:"LLF",r:"MASTER TRAINER",t:"NAVEEN JOSHI",inst:"MYSORE COLLEGE OF ENGINEERING AND MANAGEMENT",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 2",s:62,sd:"2026-09-21",ed:"2026-11-09",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Naveen Joshi",st:"KARNATAKA"},
+  {n:40,p:"LLF",r:"MASTER TRAINER",t:"NAVEEN JOSHI",inst:"MYSORE COLLEGE OF ENGINEERING AND MANAGEMENT",c:"AI",b:"BATCH 2",d:"IS + AIML",ph:"PHASE 2",s:63,sd:"2026-09-21",ed:"2026-11-09",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Naveen Joshi",st:"KARNATAKA"},
+  {n:41,p:"ORION",r:"MASTER TRAINER",t:"MAHESHWARI M",inst:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 2",s:71,sd:"2026-09-21",ed:"2027-01-07",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:42,p:"ORION",r:"PROGRAM TRAINER",t:"DEEKSHITA",inst:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",c:"AI",b:"BATCH 2",d:"CS",ph:"PHASE 2",s:72,sd:"2026-09-21",ed:"2027-01-07",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:43,p:"LLF",r:"PROGRAM TRAINER",t:"ANURAJ C R",inst:"BJR GOVT. DEGREE COLLEGE, NARYANGUDA",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:53,sd:"2026-09-22",ed:"2027-02-15",tm:"10:00 to 01:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:44,p:"LLF",r:"MASTER TRAINER",t:"ARUN KUMAR R",inst:"BENGALURU CITY UNIVERSITY",c:"AI",b:"BATCH 1",d:"MSc CS",ph:"PHASE 2",s:51,sd:"2026-09-28",ed:"2027-01-12",tm:"02:00 to 05:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:45,p:"LLF",r:"PROGRAM TRAINER",t:"ANUJ KHARE",inst:"GB PANT OKHLA CAMPUS (ENGINEERING)",c:"AI",b:"BATCH 3",d:"CSE+ECE",ph:"PHASE 2",s:52,sd:"2026-09-29",ed:"2027-03-16",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:46,p:"LLF",r:"PROGRAM TRAINER",t:"SANJAY KUMAR YADAV",inst:"SANSKAR EDUCATIONAL GROUP",c:"AI",b:"BATCH 1",d:"AIML + DS",ph:"PHASE 2",s:44,sd:"2026-09-29",ed:"2027-01-12",tm:"09:30 to 11:30",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:47,p:"LLF",r:"PROGRAM TRAINER",t:"SANJAY KUMAR YADAV",inst:"SANSKAR EDUCATIONAL GROUP",c:"AI",b:"BATCH 1",d:"CSE",ph:"PHASE 2",s:45,sd:"2026-09-29",ed:"2027-01-12",tm:"09:30 to 11:30",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:48,p:"LLF",r:"MASTER TRAINER",t:"SANJEEV KUMAR",inst:"JNTUH UNIVERSITY COLLEGE OF ENGINEERING JAGTIAL",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 2",s:70,sd:"2026-10-05",ed:"2026-12-24",tm:"02:00 to 04:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:49,p:"LLF",r:"MASTER TRAINER",t:"SANJEEV KUMAR",inst:"JNTUH UNIVERSITY COLLEGE OF ENGINEERING JAGTIAL",c:"AI",b:"BATCH 2",d:"ECE",ph:"PHASE 2",s:41,sd:"2026-10-05",ed:"2026-12-24",tm:"02:00 to 04:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:50,p:"LLF",r:"MASTER TRAINER",t:"DEEPAK PORWAL",inst:"SIR PARASHURAMBHAU COLLEGE(SP COLLEGE), PUNE",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:70,sd:"2026-10-05",ed:"2027-01-25",tm:"11:00 to 01:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:51,p:"LLF",r:"PROGRAM TRAINER",t:"TAUSIF MALIK",inst:"GOVT. CITY COLLEGE, NAYAPUL, HYDERABAD",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:22,sd:"2026-10-05",ed:"",tm:"10:00 to 12:00",pc:"",mis:"",st:"TELANGANA"},
+  {n:52,p:"LLF",r:"MASTER TRAINER",t:"S KARTHICK",inst:"MAHARANI COLLEGE OF ARTS, COMMERCE, MGMT & SCIENCE",c:"CLOUD",b:"BATCH 1",d:"BCA",ph:"PHASE 2",s:40,sd:"2026-10-06",ed:"2027-02-12",tm:"09:00 to 10:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:53,p:"LLF",r:"MASTER TRAINER",t:"SAIMAHITHA RAI",inst:"MAHARANI COLLEGE OF ARTS, COMMERCE, MGMT & SCIENCE",c:"CLOUD",b:"BATCH 2",d:"BCA",ph:"PHASE 2",s:42,sd:"2026-10-06",ed:"2027-02-12",tm:"09:00 to 10:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:54,p:"LLF",r:"MASTER TRAINER",t:"SANJEEV KUMAR",inst:"JNTUH UNIVERSITY COLLEGE OF ENGINEERING JAGTIAL",c:"AI",b:"BATCH 3",d:"IT",ph:"PHASE 2",s:62,sd:"2026-10-06",ed:"2026-12-24",tm:"04:00 to 06:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:55,p:"LLF",r:"MASTER TRAINER",t:"SHIVAPRASAD B C",inst:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",c:"CLOUD",b:"BATCH 3",d:"BCA",ph:"PHASE 2",s:43,sd:"2026-10-07",ed:"2027-02-12",tm:"02:30 to 04:30",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:56,p:"LLF",r:"MASTER TRAINER",t:"NAVEEN JOSHI",inst:"MYSORE UNIVERSITY SCHOOL OF ENGINEERING",c:"AI",b:"BATCH 1",d:"CS DESIGN",ph:"PHASE 2",s:51,sd:"2026-10-12",ed:"2026-12-18",tm:"02:00 to 05:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:57,p:"LLF",r:"PROGRAM TRAINER",t:"GANESH K",inst:"MAHARANI COLLEGE OF ARTS, COMMERCE, MGMT & SCIENCE",c:"CLOUD",b:"BATCH 3",d:"BSC CS",ph:"PHASE 2",s:23,sd:"2026-10-12",ed:"2027-02-12",tm:"10:00 to 12:00",pc:"",mis:"",st:"KARNATAKA"},
+  {n:58,p:"LLF",r:"PROGRAM TRAINER",t:"SAIMAHITHA RAI",inst:"MAHARANI COLLEGE OF ARTS, COMMERCE, MGMT & SCIENCE",c:"CLOUD",b:"BATCH 4",d:"BSC CS",ph:"PHASE 2",s:13,sd:"2026-10-12",ed:"2027-02-12",tm:"10:00 to 12:00",pc:"",mis:"",st:"KARNATAKA"},
+  {n:59,p:"LLF",r:"PROGRAM TRAINER",t:"S KARTHICK",inst:"VIJAYA COLLEGE",c:"CLOUD",b:"BATCH 1",d:"BCA",ph:"PHASE 2",s:30,sd:"2026-10-12",ed:"",tm:"02:00 to 04:00",pc:"",mis:"",st:"KARNATAKA"},
+  {n:60,p:"LLF",r:"PROGRAM TRAINER",t:"YATHISH KUMAR H R",inst:"GOVERNMENT FIRST GRADE COLLEGE HOSKOTE",c:"CLOUD",b:"BATCH 1",d:"BCA",ph:"PHASE 2",s:38,sd:"2026-10-12",ed:"",tm:"02:00 to 04:00",pc:"",mis:"",st:"KARNATAKA"},
+  {n:61,p:"LLF",r:"PROGRAM TRAINER",t:"A M BHARANIDHARAN",inst:"MUTHURANGAM GOVT ARTS COLLEGE",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:65,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:62,p:"LLF",r:"PROGRAM TRAINER",t:"A M BHARANIDHARAN",inst:"MUTHURANGAM GOVT ARTS COLLEGE",c:"CLOUD",b:"BATCH 2",d:"MSc CS",ph:"PHASE 2",s:24,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:63,p:"LLF",r:"PROGRAM TRAINER",t:"AMARNATH T",inst:"ARULMIGU SUBRAMANIYASWAMY GOVT ARTS & SCIENCE COLLEGE",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:66,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:64,p:"LLF",r:"PROGRAM TRAINER",t:"AMARNATH T",inst:"ARULMIGU SUBRAMANIYASWAMY GOVT ARTS & SCIENCE COLLEGE",c:"CLOUD",b:"BATCH 2",d:"BCA",ph:"PHASE 2",s:25,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:65,p:"LLF",r:"PROGRAM TRAINER",t:"MANISH B",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 2",s:60,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:66,p:"LLF",r:"PROGRAM TRAINER",t:"MANISH B",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 2",d:"CS",ph:"PHASE 2",s:61,sd:"2026-10-14",ed:"",tm:"01:00 to 03:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:67,p:"LLF",r:"PROGRAM TRAINER",t:"MANISH B",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 3",d:"CS",ph:"PHASE 2",s:61,sd:"2026-10-14",ed:"",tm:"03:00 to 05:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:68,p:"LLF",r:"PROGRAM TRAINER",t:"YATHISH KUMAR H R",inst:"GOVERMENT FIRST GRADE COLLEGE HOSKOTE",c:"CLOUD",b:"BATCH 2",d:"BSC CS",ph:"PHASE 2",s:39,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:69,p:"LLF",r:"PROGRAM TRAINER",t:"YATHISH S",inst:"SEA COLLEGE OF ENGINEERING AND TECHNOLOGY",c:"AI",b:"BATCH 1",d:"CS",ph:"PHASE 2",s:50,sd:"2026-10-14",ed:"",tm:"10:00 to 12:00",pc:"",mis:"",st:"KARNATAKA"},
+  {n:70,p:"ORION",r:"PROGRAM TRAINER",t:"VEERABHADRA",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 4",d:"AIML",ph:"PHASE 2",s:62,sd:"2026-10-15",ed:"",tm:"10:00 to 12:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:71,p:"ORION",r:"PROGRAM TRAINER",t:"VEERABHADRA",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 5",d:"ISE",ph:"PHASE 2",s:51,sd:"2026-10-15",ed:"",tm:"01:00 to 03:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:72,p:"ORION",r:"PROGRAM TRAINER",t:"PRABHU",inst:"UNIVERSITY COLLEGE OF ENGINEERING,KANCHEEPURAM",c:"CLOUD",b:"BATCH 3",d:"EEE",ph:"PHASE 2",s:53,sd:"2026-10-21",ed:"",tm:"",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:73,p:"ORION",r:"PROGRAM TRAINER",t:"JATIN",inst:"BHAI PARMANAND INSTITUTE (BPIBS) + AMBEDKAR DSEU",c:"CLOUD",b:"BATCH 2",d:"BCA",ph:"PHASE 2",s:53,sd:"2026-10-21",ed:"",tm:"",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:74,p:"ORION",r:"PROGRAM TRAINER",t:"JASEET",inst:"HINDU GIRLS COLLEGE (SONEPAT) + HINDU COLLEGE OF ENGINEERING",c:"CLOUD",b:"BATCH 3",d:"BCA",ph:"PHASE 2",s:48,sd:"2026-10-21",ed:"",tm:"",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:75,p:"ORION",r:"PROGRAM TRAINER",t:"PRINCE",inst:"GOVT. POST GRADUATE NEHRU COLLEGE JHAJJAR",c:"CLOUD",b:"BATCH 1",d:"BCA+BSC+MSC",ph:"PHASE 2",s:59,sd:"2026-10-21",ed:"",tm:"",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:76,p:"ORION",r:"PROGRAM TRAINER",t:"SANDEEP",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 1",d:"ECE",ph:"PHASE 2",s:59,sd:"2026-10-21",ed:"",tm:"",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:77,p:"ORION",r:"PROGRAM TRAINER",t:"SANDEEP",inst:"KALPATARU INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 2",d:"ECE",ph:"PHASE 2",s:60,sd:"2026-10-21",ed:"",tm:"",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:78,p:"ORION",r:"PROGRAM TRAINER",t:"CHANDNA",inst:"MYSORE UNIVERSITY SCHOOL OF ENGINEERING",c:"AI",b:"BATCH 4",d:"AIDS",ph:"PHASE 2",s:39,sd:"2026-10-22",ed:"",tm:"10:00 to 12:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:79,p:"ORION",r:"PROGRAM TRAINER",t:"MAHESHWARI",inst:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",c:"AI",b:"BATCH 4",d:"MCA",ph:"PHASE 2",s:36,sd:"2026-10-22",ed:"",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:80,p:"ORION",r:"PROGRAM TRAINER",t:"DEEKSHITA",inst:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",c:"AI",b:"BATCH 5",d:"ECE",ph:"PHASE 2",s:57,sd:"2026-10-23",ed:"",tm:"02:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:81,p:"ORION",r:"PROGRAM TRAINER",t:"HARDIK CHHABRA",inst:"KESHAV MAHAVIDYALAYA",c:"CLOUD",b:"BATCH 2",d:"BSC CS",ph:"PHASE 2",s:29,sd:"2026-10-26",ed:"",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:82,p:"ORION",r:"PROGRAM TRAINER",t:"SARIKA",inst:"SIR PARASHURAMBHAU COLLEGE(SP COLLEGE), PUNE",c:"AI",b:"BATCH 3",d:"MSc CS",ph:"PHASE 2",s:54,sd:"2026-10-26",ed:"",tm:"02:00 to 04:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:83,p:"ORION",r:"PROGRAM TRAINER",t:"ALI",inst:"ST. MIRA'S COLLEGE FOR GIRLS, PUNE",c:"AI",b:"BATCH 1",d:"MCA",ph:"PHASE 2",s:36,sd:"2026-10-26",ed:"",tm:"11:00 to 03:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:84,p:"ORION",r:"PROGRAM TRAINER",t:"ALI",inst:"ST. MIRA'S COLLEGE FOR GIRLS, PUNE",c:"AI",b:"BATCH 2",d:"MSC CS",ph:"PHASE 2",s:21,sd:"2026-10-26",ed:"",tm:"11:00 to 03:00",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:85,p:"LLF",r:"PROGRAM TRAINER",t:"PILLI HEMA SAI CHANDRIKA",inst:"TASK REGIONAL CENTRE, KHAMMAM",c:"AI",b:"BATCH 1",d:"AIML + CSE",ph:"PHASE 2",s:38,sd:"2026-10-27",ed:"",tm:"10:00 to 02:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:86,p:"LLF",r:"PROGRAM TRAINER",t:"S KARTHICK",inst:"BENGALURU CITY UNIVERSITY",c:"CLOUD",b:"BATCH 2",d:"BCA-AIML",ph:"PHASE 2",s:38,sd:"2026-10-27",ed:"",tm:"12:00 to 01:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:87,p:"LLF",r:"PROGRAM TRAINER",t:"S KARTHICK",inst:"BENGALURU CITY UNIVERSITY",c:"CLOUD",b:"BATCH 3",d:"BCA-DS",ph:"PHASE 2",s:25,sd:"2026-10-27",ed:"",tm:"01:00 to 02:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:88,p:"ORION",r:"PROGRAM TRAINER",t:"AMULYA",inst:"K R PETE KRISHNA GOVERNMENT ENGINEERING COLLEGE",c:"AI",b:"BATCH 1",d:"ECE & CS",ph:"PHASE 2",s:30,sd:"2026-10-27",ed:"",tm:"11:30 to 01:30",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:89,p:"LLF",r:"PROGRAM TRAINER",t:"RANJEET PRAJAPATI",inst:"GOVT. COLLEGE SEC-9 GURUGRAM",c:"AI",b:"BATCH 1",d:"BCA & MCA",ph:"PHASE 2",s:50,sd:"2026-10-27",ed:"",tm:"10:00 to 12:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"},
+  {n:90,p:"LLF",r:"PROGRAM TRAINER",t:"A M BHARANIDHARAN",inst:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY",c:"AI",b:"BATCH 4",d:"MCA",ph:"PHASE 2",s:40,sd:"2026-10-28",ed:"",tm:"11:00 to 12:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:91,p:"LLF",r:"PROGRAM TRAINER",t:"A M BHARANIDHARAN",inst:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY",c:"CLOUD",b:"BATCH 5",d:"EEE",ph:"PHASE 2",s:65,sd:"2026-10-28",ed:"",tm:"12:00 to 01:00",pc:"Imayavaramban",mis:"Dhanalakshmi",st:"TAMIL NADU"},
+  {n:92,p:"ORION",r:"PROGRAM TRAINER",t:"AMULYA",inst:"K R PETE KRISHNA GOVERNMENT ENGINEERING COLLEGE",c:"AI",b:"BATCH 1",d:"ECE & CS",ph:"PHASE 2",s:30,sd:"2026-10-28",ed:"",tm:"11:30 to 01:30",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:93,p:"ORION",r:"PROGRAM TRAINER",t:"SUNIL",inst:"TASK REGIONAL CENTRE KARIMNAGAR",c:"AI",b:"BATCH 1",d:"COMBINED",ph:"PHASE 2",s:40,sd:"2026-10-30",ed:"",tm:"11:00 to 01:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:94,p:"ORION",r:"PROGRAM TRAINER",t:"RUSHIKESH",inst:"POONA COLLEGE OF ARTS, SCIENCE & COMMERCE",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:50,sd:"2026-11-02",ed:"",tm:"",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:95,p:"ORION",r:"PROGRAM TRAINER",t:"RUSHIKESH",inst:"POONA COLLEGE OF ARTS, SCIENCE & COMMERCE",c:"CLOUD",b:"BATCH 2",d:"BSC CS",ph:"PHASE 2",s:55,sd:"2026-11-02",ed:"",tm:"",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:96,p:"ORION",r:"PROGRAM TRAINER",t:"RUSHIKESH",inst:"POONA COLLEGE OF ARTS, SCIENCE & COMMERCE",c:"CLOUD",b:"BATCH 3",d:"BSC CS",ph:"PHASE 2",s:36,sd:"2026-11-02",ed:"",tm:"",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:97,p:"ORION",r:"PROGRAM TRAINER",t:"SHAHEED",inst:"SARHAD COLLEGE OF ARTS, SCIENCE & COMMERCE",c:"CLOUD",b:"BATCH 1",d:"BSC CS",ph:"PHASE 2",s:85,sd:"2026-11-02",ed:"",tm:"",pc:"Naveen joshi",mis:"Dhanalakshmi",st:"MAHARASHTRA"},
+  {n:98,p:"ORION",r:"MASTER TRAINER",t:"SANDEEP",inst:"TASK_RC_NALGONDA",c:"CLOUD",b:"BATCH 1",d:"COMBINED",ph:"PHASE 2",s:39,sd:"2026-11-06",ed:"",tm:"10:00 to 01:00",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:99,p:"ORION",r:"PROGRAM TRAINER",t:"SHRIYA",inst:"GOVT DEGREE COLLEGE FOR WOMEN'S KARIMNAGAR",c:"CLOUD",b:"BATCH 1",d:"BSC",ph:"PHASE 2",s:48,sd:"2026-11-10",ed:"",tm:"02:00 to 04:30",pc:"Ayub",mis:"Dhanalakshmi",st:"TELANGANA"},
+  {n:100,p:"LLF",r:"MASTER TRAINER",t:"NAVEEN JOSHI",inst:"MYSORE UNIVERSITY SCHOOL OF ENGINEERING",c:"AI",b:"BATCH 3",d:"CS DESIGN",ph:"PHASE 2",s:53,sd:"2026-11-11",ed:"",tm:"10:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:101,p:"ORION",r:"PROGRAM TRAINER",t:"CHANDANA",inst:"MYSORE UNIVERSITY SCHOOL OF ENGINEERING",c:"AI",b:"BATCH 4",d:"AIML",ph:"PHASE 2",s:50,sd:"2026-11-11",ed:"",tm:"10:00 to 04:00",pc:"Ganesh",mis:"Dhanalakshmi",st:"KARNATAKA"},
+  {n:102,p:"ORION",r:"PROGRAM TRAINER",t:"VINAY",inst:"ALL INDIA JAT HEROES MEMORIAL COLLEGE ROHTAK",c:"CLOUD",b:"BATCH 1",d:"BCA & MSC CS",ph:"PHASE 2",s:72,sd:"2026-11-11",ed:"",tm:"02:00 to 04:00",pc:"Neeraj",mis:"Dhanalakshmi",st:"DELHI NCR"}
+];
+
+function renderBatches() {
+  const roleF = $("bRole").value;
+  const partF = $("bPartner").value;
+  const phaseF = $("bPhase").value;
+  const q = state.search.trim().toLowerCase();
+
+  const filtered = BATCHES_102.filter(x => {
+    if (roleF !== "ALL" && x.r !== roleF) return false;
+    if (partF !== "ALL" && x.p !== partF) return false;
+    if (phaseF !== "ALL" && x.ph !== phaseF) return false;
+    if (state.region !== "ALL") {
+      const regNorm = state.region === "Delhi Ncr" ? "DELHI NCR" : state.region.toUpperCase();
+      if (x.st !== regNorm) return false;
+    }
+    if (state.programme !== "ALL") {
+      if (state.programme === "AI" && x.c !== "AI") return false;
+      if (state.programme === "CLOUD" && x.c !== "CLOUD") return false;
+    }
+    if (q) {
+      const hay = `${x.t} ${x.inst} ${x.d} ${x.st} ${x.p} ${x.r}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  $("countBatches").textContent = filtered.length;
+  $("batchShowing").textContent = `Showing ${filtered.length} of 102 active batches`;
+
+  const totStud = filtered.reduce((s, x) => s + x.s, 0);
+  const mtBatches = filtered.filter(x => x.r === "MASTER TRAINER");
+  const ptBatches = filtered.filter(x => x.r === "PROGRAM TRAINER");
+  const llfBatches = filtered.filter(x => x.p === "LLF");
+  const orionBatches = filtered.filter(x => x.p === "ORION");
+  const p1 = filtered.filter(x => x.ph === "PHASE 1");
+  const p2 = filtered.filter(x => x.ph === "PHASE 2");
+
+  $("batchKpiGrid").innerHTML = `
+    <div class="kpi-card" style="--accent: var(--primary);">
+      <div class="kpi-label">Active Batches <span>📚</span></div>
+      <div class="kpi-value num">${filtered.length}</div>
+      <div class="kpi-sub num">${fmt(totStud)} students across ${new Set(filtered.map(x => x.inst)).size} colleges</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--violet);">
+      <div class="kpi-label">Master Trainers <span>🎓</span></div>
+      <div class="kpi-value num">${mtBatches.length}</div>
+      <div class="kpi-sub num">${fmt(mtBatches.reduce((s,x)=>s+x.s,0))} students • ${new Set(mtBatches.map(x=>x.t)).size} trainers</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--emerald);">
+      <div class="kpi-label">Program Trainers <span>👩‍🏫</span></div>
+      <div class="kpi-value num">${ptBatches.length}</div>
+      <div class="kpi-sub num">${fmt(ptBatches.reduce((s,x)=>s+x.s,0))} students • ${new Set(ptBatches.map(x=>x.t)).size} trainers</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--amber);">
+      <div class="kpi-label">LLF vs ORION <span>🤝</span></div>
+      <div class="kpi-value num">${llfBatches.length} / ${orionBatches.length}</div>
+      <div class="kpi-sub num">Phase 1: ${p1.length} batches • Phase 2: ${p2.length} batches</div>
+    </div>
+  `;
+
+  // Aggregate Trainer Workload
+  const tMap = {};
+  filtered.forEach(x => {
+    if (!tMap[x.t]) tMap[x.t] = { name: x.t, role: x.r, partner: x.p, batches: 0, students: 0, colleges: new Set(), st: x.st };
+    tMap[x.t].batches += 1;
+    tMap[x.t].students += x.s;
+    tMap[x.t].colleges.add(x.inst);
+  });
+  const tList = Object.values(tMap).sort((a, b) => b.students - a.students);
+
+  $("trainerWorkloadBody").innerHTML = tList.map(tr => {
+    const dirMatch = TRAINER_DIRECTORY.find(d => tr.name.toLowerCase().includes(d.name.split(" ")[0].toLowerCase()) && (d.name.split(" ").length === 1 || tr.name.toLowerCase().includes(d.name.split(" ").slice(-1)[0].toLowerCase())));
+    const phone = dirMatch ? dirMatch.phone : "—";
+    const histMatch = HISTORY.find(h => h.trainer.toLowerCase().includes(tr.name.split(" ")[0].toLowerCase()) && h.trainer.toLowerCase().includes(tr.name.split(" ").slice(-1)[0].toLowerCase()));
+    const obsBadge = histMatch
+      ? `<span class="badge ${histMatch.cat.includes('Online') ? 'badge-tentative' : 'badge-completed'}">✓ ${histMatch.cat.includes('Online') ? 'Online ToT' : 'Campus'} (${histMatch.id})</span>`
+      : `<span class="badge badge-pending">Pending M&amp;E</span>`;
+
+    return `
+      <tr>
+        <td><strong>${tr.name}</strong><br/><span style="font-size:11px;color:var(--text-subtle);">${tr.st}</span></td>
+        <td><span class="badge ${tr.role === 'MASTER TRAINER' ? 'badge-hub' : 'badge-spoke'}">${tr.role}</span></td>
+        <td><span class="badge ${tr.partner === 'LLF' ? 'badge-confirmed' : 'badge-tentative'}">${tr.partner}</span></td>
+        <td class="num"><strong>${tr.batches}</strong></td>
+        <td class="num"><strong>${fmt(tr.students)}</strong></td>
+        <td class="num">${phone}</td>
+        <td style="max-width:280px;color:var(--text-muted);">${Array.from(tr.colleges).join(" • ")}</td>
+        <td>${obsBadge}</td>
+      </tr>
+    `;
+  }).join("");
+
+  $("batchExplorerBody").innerHTML = filtered.map(x => `
+    <tr>
+      <td class="num">${x.n}</td>
+      <td><span class="badge ${x.p === 'LLF' ? 'badge-confirmed' : 'badge-tentative'}">${x.p}</span><br/><span style="font-size:10.5px;color:var(--text-subtle);">${x.r === 'MASTER TRAINER' ? 'Master' : 'Program'}</span></td>
+      <td><strong>${x.t}</strong></td>
+      <td style="max-width:230px;"><strong>${x.inst}</strong><br/><span style="font-size:11px;color:var(--text-subtle);">${x.st}</span></td>
+      <td><span class="badge badge-spoke">${x.c}</span> ${x.d}</td>
+      <td>${x.b}<br/><span class="badge ${x.ph === 'PHASE 1' ? 'badge-completed' : 'badge-ready'}" style="margin-top:2px;">${x.ph}</span></td>
+      <td class="num"><strong>${x.s}</strong></td>
+      <td class="num" style="white-space:nowrap;">${x.sd}<br/><span style="font-size:11px;color:var(--text-subtle);">→ ${x.ed || 'TBD'}</span></td>
+      <td style="font-size:11.5px;white-space:nowrap;">${x.tm || '—'}</td>
+      <td style="font-size:11.5px;">${x.pc ? `PC: <strong>${x.pc}</strong><br/>MIS: ${x.mis}` : '<span style="color:var(--amber);">Pending Verify</span>'}</td>
+    </tr>
+  `).join("");
+}
+
 // === INTERACTIONS ===
 function updateAll() {
   const rows = getFiltered();
@@ -1786,6 +2084,7 @@ function updateAll() {
   renderGantt();
   renderCharts(rows);
   renderVisualCharts(rows);
+  renderBatches();
   renderPlanner(rows);
   renderTrainers();
 }
@@ -1826,7 +2125,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     const t = btn.dataset.tab;
-    ["overview", "planner", "crosscheck", "trainers", "leadership", "history"].forEach(id => {
+    ["overview", "batches", "planner", "crosscheck", "trainers", "leadership", "history"].forEach(id => {
       $("tab-" + id).classList.toggle("hidden", id !== t);
     });
   });
@@ -1838,6 +2137,9 @@ $("fRegion").addEventListener("change", e => { state.region = e.target.value; up
 $("fType").addEventListener("change", e => { state.hubSpoke = e.target.value; updateAll(); });
 $("fProg").addEventListener("change", e => { state.programme = e.target.value; updateAll(); });
 $("fStatus").addEventListener("change", e => { state.status = e.target.value; updateAll(); });
+$("bRole").addEventListener("change", renderBatches);
+$("bPartner").addEventListener("change", renderBatches);
+$("bPhase").addEventListener("change", renderBatches);
 $("btnReset").addEventListener("click", () => {
   state = { ...state, search: "", region: "ALL", hubSpoke: "ALL", programme: "ALL", status: "ALL" };
   $("fSearch").value = "";

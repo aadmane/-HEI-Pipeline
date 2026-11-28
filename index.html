@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLF | M&amp;E Field Visit Dashboard — Phase 1</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --slate-soft: #f1f5f9;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(59, 130, 246, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.35);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --violet-border: rgba(167, 139, 250, 0.35);
+      --slate-soft: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+
+    /* Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-subtle);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-count {
+      background: var(--slate-soft);
+      color: var(--text-muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tab-btn.active .tab-count {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 150px;
+      flex: 1 1 150px;
+    }
+    .filter-group.search-group { flex: 2 1 240px; }
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+    }
+    .filter-group select,
+    .filter-group input {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--primary));
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Control Rule Banner */
+    .rule-banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .rule-banner strong { color: var(--primary); }
+
+    /* Two-column layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1024px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    /* Region Rows */
+    .region-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .region-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .region-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .region-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .region-name {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .region-stats {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), #34d399);
+      transition: width 0.4s ease;
+    }
+    .region-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Timeline / Gantt */
+    .gantt {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gantt-header {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-weight: 700;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .gantt-dates {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+    }
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .gantt-label {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gantt-track {
+      position: relative;
+      height: 26px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .gantt-bar {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .gantt-bar.active-now {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+    }
+    .gantt-today {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--rose);
+      z-index: 2;
+    }
+    .gantt-today-tag {
+      font-size: 10px;
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    /* Alerts Panel */
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .alert-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .alert-item.warn { background: var(--amber-soft); border-color: var(--amber-border); }
+    .alert-item.danger { background: var(--rose-soft); border-color: var(--rose-border); }
+    .alert-item.info { background: var(--primary-soft); border-color: var(--primary-border); }
+    .alert-item.good { background: var(--emerald-soft); border-color: var(--emerald-border); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-completed { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge-confirmed { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-tentative { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-ready { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .badge-notplanned { background: var(--slate-soft); color: var(--text-subtle); border-color: var(--border); }
+    .badge-hub { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .badge-spoke { background: var(--slate-soft); color: var(--text-muted); border-color: var(--border); }
+    .badge-yes { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-no { background: var(--rose-soft); color: var(--rose); }
+    .badge-pending { background: var(--amber-soft); color: var(--amber); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-subtle);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { color: var(--text); }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody tr.clickable { cursor: pointer; }
+
+    /* Charts */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 65px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* SVG Charts */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1100px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+    }
+
+    /* Dialog / Modal */
+    dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      max-width: 640px;
+      width: calc(100% - 32px);
+      padding: 0;
+      box-shadow: var(--shadow-md);
+    }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .detail-box.full { grid-column: 1 / -1; }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      margin-bottom: 3px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">LLF</div>
+      <div>
+        <h1>M&amp;E Field Visit Dashboard</h1>
+        <div class="brand-sub">
+          <span>Phase 1: 24 Nov – 23 Dec 2026</span>
+          <span>•</span>
+          <span>5 Regions • 49 Institutions • 5,110 Students</span>
+          <span class="live-pill"><span class="live-dot"></span> Today: 28 Nov 2026 (Day 5 of Phase 1)</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="btnExportCsv" title="Export filtered visit planner to CSV">⬇ Export CSV</button>
+      <button class="btn" id="btnTheme" title="Toggle Dark/Light Mode">🌙 Dark Mode</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Executive Overview</button>
+    <button class="tab-btn" data-tab="planner">Visit Planner <span class="tab-count" id="countPlanner">49</span></button>
+    <button class="tab-btn" data-tab="crosscheck">Cross-Check &amp; 90-HEI Pipeline <span class="tab-count" style="background:var(--rose-soft);color:var(--rose);">16 Gaps</span></button>
+    <button class="tab-btn" data-tab="trainers">Trainer Directory <span class="tab-count">49</span></button>
+    <button class="tab-btn" data-tab="leadership">Leadership Visits <span class="tab-count">7</span></button>
+    <button class="tab-btn" data-tab="history">Visit History &amp; Checklists <span class="tab-count">8</span></button>
+  </nav>
+
+  <!-- Global Filter Bar -->
+  <section class="filter-bar" aria-label="Dashboard Filters">
+    <div class="filter-group search-group">
+      <label for="fSearch">Search Institution / District / Trainer</label>
+      <input type="text" id="fSearch" placeholder="e.g. Gurugram, Pune, Python, LLF-020..." />
+    </div>
+    <div class="filter-group">
+      <label for="fRegion">Region</label>
+      <select id="fRegion">
+        <option value="ALL">All Regions (5)</option>
+        <option value="Delhi Ncr">Delhi NCR (11)</option>
+        <option value="Karnataka">Karnataka (14)</option>
+        <option value="Maharashtra">Maharashtra (6)</option>
+        <option value="Tamil Nadu">Tamil Nadu (6)</option>
+        <option value="Telangana">Telangana (12)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fType">Hub / Spoke</label>
+      <select id="fType">
+        <option value="ALL">All Types</option>
+        <option value="Hub">Hub Only (8)</option>
+        <option value="Spoke">Spoke Only (41)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fProg">Programme</label>
+      <select id="fProg">
+        <option value="ALL">All Programmes</option>
+        <option value="AI">AI Only (24)</option>
+        <option value="CLOUD">Cloud Only (16)</option>
+        <option value="AI, CLOUD">AI + Cloud (9)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fStatus">Visit Status</label>
+      <select id="fStatus">
+        <option value="ALL">All Statuses</option>
+        <option value="Completed">Completed (4)</option>
+        <option value="Ready">Coordinator Validated (3)</option>
+        <option value="Not planned">Not Planned (42)</option>
+      </select>
+    </div>
+    <button class="btn" id="btnReset" style="margin-top: 14px;">Reset</button>
+  </section>
+
+  <!-- KPI Strip -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview">
+    <div class="rule-banner">
+      <span style="font-size: 18px;">🛡️</span>
+      <div>
+        <strong>Control Rule:</strong> Do not move a visit to <em>Confirmed</em> until <strong>BOTH</strong> <code>Coordinator validated? = Yes</code> AND <code>College confirmed? = Yes</code>, and the batch is confirmed running. Rituparna's travel remains sequential; regional teams execute in parallel.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Regional Coverage -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Regional Coverage &amp; Execution Readiness</h2>
+            <div class="card-subtitle">Click any region to filter the dashboard</div>
+          </div>
+          <span class="badge badge-confirmed">Parallel Execution Enabled</span>
+        </div>
+        <div class="region-list" id="regionList"></div>
+      </div>
+
+      <!-- Data Reconciliation & Alerts -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Data Audit &amp; Immediate Action Alerts</h2>
+            <div class="card-subtitle">Discrepancies &amp; urgent actions detected in workbook</div>
+          </div>
+        </div>
+        <div class="alert-list">
+          <div class="alert-item danger">
+            <span>🚨</span>
+            <div>
+              <strong>Delhi NCR Window Active (24 Nov – 4 Dec):</strong> Today is <strong>28 Nov</strong>. 10 of 11 institutions are still <em>Not planned</em> with <strong>0 confirmed</strong> Phase 1 visits. Usha Bhaskar (3–4 Dec) &amp; Shruti Khare visits need immediate college confirmation.
+            </div>
+          </div>
+          <div class="alert-item warn">
+            <span>⚠️</span>
+            <div>
+              <strong>Spreadsheet KPI Mismatch (8 vs 4):</strong> Top summary reports <em>8 Completed / 8 Confirmed</em>, but Visit Planner rows contain <strong>4 Completed institutions</strong> (<code>VIS-004, 013, 020, 027</code>) and <strong>0 Confirmed</strong> Phase 1 visits. Likely formula overcounting Visit History rows.
+            </div>
+          </div>
+          <div class="alert-item info">
+            <span>🔗</span>
+            <div>
+              <strong>Unlinked Visit History (HIST-008):</strong> Rituparna completed an unannounced in-person visit in Pune on <strong>20 Nov 2026</strong> (Trainer: <em>Deepak Porwal</em> — matches <code>LLF-030</code> SP College), but <code>VIS-030</code> is still marked <em>Not planned</em>.
+            </div>
+          </div>
+          <div class="alert-item good">
+            <span>✅</span>
+            <div>
+              <strong>Ready for Confirmation (Tamil Nadu):</strong> <code>VIS-033</code> (P T Lee Chengalvarayanaikar) has Batch Running = <em>Yes</em> &amp; Coordinator = <em>Yes</em>. Only College Confirmation is pending! (<code>VIS-034</code> &amp; <code>VIS-035</code> have batch = No).
+            </div>
+          </div>
+          <div class="alert-item warn">
+            <span>🧹</span>
+            <div>
+              <strong>College Master Duplicates / Mismatches:</strong><br/>
+              • <code>LLF-015</code> &amp; <code>LLF-016</code>: Same Hoskote college ("GOVERMENT" typo).<br/>
+              • <code>LLF-026/027</code> (Poona College) &amp; <code>LLF-028/029</code> (Sarhad College): Split into 2 IDs by AI vs Cloud.<br/>
+              • <code>LLF-020</code> (Cauvery Inst.): Checklist says Bengaluru, Master says Mandya.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-equal">
+      <!-- Phase 1 Route Gantt -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rituparna Proposed Sequential Route (Phase 1)</h2>
+            <div class="card-subtitle">24 Nov – 23 Dec 2026 • Red line = Today (28 Nov)</div>
+          </div>
+          <span class="gantt-today-tag">▲ 28 Nov</span>
+        </div>
+        <div class="gantt" id="ganttChart"></div>
+      </div>
+
+      <!-- Programme & Hub/Spoke Breakdown -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Programme &amp; Hub/Spoke Distribution</h2>
+            <div class="card-subtitle">Dynamically reflects active filters</div>
+          </div>
+        </div>
+        <div class="bar-chart" id="programmeChart" style="margin-bottom: 18px;"></div>
+        <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="card-subtitle" style="margin-bottom: 8px; font-weight: 700; color: var(--text);">Hubs Requiring Prachee Srivastava Visit (8 Total)</div>
+          <div id="hubPills" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Analytics Row (SVG Charts) -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">State-wise Target vs. M&amp;E Planner (Students)</h2>
+            <div class="card-subtitle">90-HEI Target (21,599) vs. M&amp;E Scope (5,110) vs. Visited (637)</div>
+          </div>
+        </div>
+        <div class="svg-wrap" id="chartStateBars"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#cbd5e1;"></span>Target (90 HEIs)</span>
+          <span><span class="legend-dot" style="background:#2563eb;"></span>M&amp;E Planner</span>
+          <span><span class="legend-dot" style="background:#059669;"></span>Visited</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Weekly Learner Launch Trend (Aug–Nov)</h2>
+            <div class="card-subtitle">4,935 learners across 13 weekly cohorts (uDaan Tracker)</div>
+          </div>
+        </div>
+        <div class="svg-wrap" id="chartWeeklyTrend"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#7c3aed;"></span>Weekly Learners Initiated (Peak: 825 in Aug W3, 719 in Oct W2)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Coverage &amp; Agency Split</h2>
+            <div class="card-subtitle">M&amp;E Progress &amp; LLF vs. ORION Share</div>
+          </div>
+        </div>
+        <div class="svg-wrap" id="chartDonuts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VISIT PLANNER -->
+  <section id="tab-planner" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">M&amp;E Visit Planner</h2>
+          <div class="card-subtitle">Click any row for full trainer, batch &amp; action details • Click column headers to sort</div>
+        </div>
+        <span id="plannerShowing" class="card-subtitle"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="plannerTable">
+          <thead>
+            <tr>
+              <th data-sort="visitId">Visit ID</th>
+              <th data-sort="name">Institution</th>
+              <th data-sort="region">Region / District</th>
+              <th data-sort="hubSpoke">Type</th>
+              <th data-sort="programme">Programme</th>
+              <th data-sort="batches">Batches</th>
+              <th data-sort="students">Students</th>
+              <th data-sort="coordinator">Coordinator</th>
+              <th>Validation (Batch / Coord / College)</th>
+              <th data-sort="status">Visit Status</th>
+            </tr>
+          </thead>
+          <tbody id="plannerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEADERSHIP VISITS -->
+  <section id="tab-leadership" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Leadership &amp; Manager Visit Planner</h2>
+          <div class="card-subtitle">Senior leadership &amp; manager visits run in parallel with regional M&amp;E teams</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Leader / Manager</th>
+              <th>Role / Coverage</th>
+              <th>Region(s)</th>
+              <th>Proposed Window</th>
+              <th>Local Coord.</th>
+              <th>M&amp;E Support</th>
+              <th>Avail. / College</th>
+              <th>Status</th>
+              <th>Notes / Next Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadershipBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: VISIT HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Completed Visits &amp; Observations (8 Checklists)</h2>
+          <div class="card-subtitle">6 In-person campus observations (5 unique colleges incl. HIST-008) • 2 Online ToT observations (excluded from college coverage)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>State / City</th>
+              <th>Institution / Cohort</th>
+              <th>Trainer Observed</th>
+              <th>Session / Module</th>
+              <th>Visitor</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- TAB 5: CROSS-CHECK & 90-HEI PIPELINE -->
+  <section id="tab-crosscheck" class="hidden">
+    <div class="kpi-grid" style="margin-bottom:18px;">
+      <div class="kpi-card" style="--accent: var(--primary);">
+        <div class="kpi-label">Target Universe (90 HEIs) <span>🎯</span></div>
+        <div class="kpi-value num">90</div>
+        <div class="kpi-sub num">377 batches • 21,599 target learners</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--violet);">
+        <div class="kpi-label">uDaan Initiated (11 Nov) <span>🚀</span></div>
+        <div class="kpi-value num">47</div>
+        <div class="kpi-sub num">103 batches • 5,150 learners (23.8%)</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--emerald);">
+        <div class="kpi-label">LLF vs ORION (Active 47) <span>🤝</span></div>
+        <div class="kpi-value num">75 / 28</div>
+        <div class="kpi-sub num">LLF: 3,755 (44 HEIs) • ORION: 1,395 (14 HEIs)</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--rose);">
+        <div class="kpi-label">Missing from M&amp;E Planner <span>⚠️</span></div>
+        <div class="kpi-value num">16</div>
+        <div class="kpi-sub num">43 submitted batches (~1,900+ students) unmapped</div>
+      </div>
+    </div>
+
+    <div class="grid-equal">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Target vs Active Delivery (State-wise)</h2>
+            <div class="card-subtitle">From uDaan Tracker &amp; Agency Split (90 Target HEIs)</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Target HEI / Learners</th>
+                <th>ORION Target (Batches / Stud.)</th>
+                <th>LLF Target (Batches / Stud.)</th>
+                <th>M&amp;E Planner (HEI / Stud.)</th>
+              </tr>
+            </thead>
+            <tbody id="targetCompareBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cross-Check Discrepancy Log</h2>
+            <div class="card-subtitle">Conflicts between M&amp;E Planner and Master/Batch Trackers</div>
+          </div>
+        </div>
+        <div class="alert-list" id="crossCheckAlerts"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">16 Active / Submitted Colleges Missing from M&amp;E Visit Planner</h2>
+          <div class="card-subtitle">These colleges have submitted batch sheets or start dates in Dataset 2 but are absent from the 49-row M&amp;E Visit Planner</div>
+        </div>
+        <span class="badge badge-no">Action: Add to College Master</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Institution Name</th>
+              <th>State</th>
+              <th>District</th>
+              <th>Agency</th>
+              <th>Prog.</th>
+              <th>Submitted Batches</th>
+              <th>Submitted Students</th>
+              <th>Evidence / Source</th>
+            </tr>
+          </thead>
+          <tbody id="missingCollegesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: TRAINER DIRECTORY -->
+  <section id="tab-trainers" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">LLF &amp; M&amp;E Trainer / Coordinator Directory (49 Contacts)</h2>
+          <div class="card-subtitle">Cross-referenced from Master Trainer Contact Matrix • Filtered by search box above</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Designation</th>
+              <th>Phone Number</th>
+              <th>Assigned Institutions (in M&amp;E Planner)</th>
+            </tr>
+          </thead>
+          <tbody id="trainersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Institution Detail Modal -->
+<dialog id="detailDialog">
+  <div class="modal-head">
+    <div>
+      <div id="mIds" style="font-size: 11.5px; font-weight: 700; color: var(--primary);"></div>
+      <h3 id="mTitle" style="margin: 2px 0 0; font-size: 16px;"></h3>
+    </div>
+    <button class="btn" id="mClose" style="padding: 4px 10px;">✕</button>
+  </div>
+  <div class="modal-body" id="mBody"></div>
+</dialog>
+
+<script>
+// === VERIFIED DATASET FROM USER WORKBOOK ===
+const REGIONS_META = {
+  "Delhi Ncr":   { label: "Delhi NCR / Haryana / UP", coordinator: "Neeraj",        window: "24 Nov – 4 Dec",  startDay: 0,  endDay: 10, activeNow: true,  notes: "Usha 3–4 Dec; Nikhil 16 Dec in Delhi." },
+  "Maharashtra": { label: "Maharashtra",              coordinator: "Naveen Joshi",  window: "7 – 8 Dec",       startDay: 13, endDay: 14, activeNow: false, notes: "Adjust around confirmed batch dates." },
+  "Karnataka":   { label: "Karnataka",                coordinator: "Ganesh",        window: "9 – 11 Dec",      startDay: 15, endDay: 17, activeNow: false, notes: "Vijay Bengaluru visit date to confirm." },
+  "Tamil Nadu":  { label: "Tamil Nadu",               coordinator: "Imayavaramban", window: "14 – 16 Dec",     startDay: 20, endDay: 22, activeNow: false, notes: "Amudha Chennai & Neha TN dates to confirm." },
+  "Telangana":   { label: "Telangana",                coordinator: "Ayub Khan",     window: "17 – 18 Dec",     startDay: 23, endDay: 24, activeNow: false, notes: "Ayub validates only; not an M&E visitor." }
+};
+
+const INSTITUTIONS = [
+  {visitId:"VIS-001",id:"LLF-001",name:"BHAI PARMANAND INSTITUTE OF BUSINESS STUDIES(BPIBS) SHAKARPUR DELHI + AMBEDKAR DSEU CAMPUS",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:2,students:70,earliestStart:"2026-09-14",trainers:"ARUN KUMAR SHUKLA, JATIN",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-002",id:"LLF-002",name:"DSEU OKHLA 2 CAMPUS",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI",batches:2,students:95,earliestStart:"2026-08-17",trainers:"TANYA KUMARI",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-003",id:"LLF-003",name:"GB PANT OKHLA CAMPUS (ENGINEERING)",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI",batches:1,students:52,earliestStart:"2026-09-29",trainers:"ANUJ KHARE",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-004",id:"LLF-004",name:"GURUGRAM UNIVERSITY",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Hub",programme:"AI",batches:4,students:178,earliestStart:"2026-09-02",trainers:"ANUJ KHARE, PANKAJ KUMAR",coordinator:"Neeraj",pracheeHub:"Yes",batchRunning:"Yes",coordValid:"N/A – historical",collegeConf:"N/A – historical",owner:"Pramugdha Kataria",status:"Completed",actualDate:"2026-09-09",report:"Yes",obs:"Completed 9 Sep 2026; two AI sessions observed (Cybersecurity and IoT), trainer Anuj Khare; in-person. See HIST-002 and HIST-003.",nextStep:"Historical visit recorded; use Visit History for checklist details."},
+  {visitId:"VIS-005",id:"LLF-005",name:"HINDU GIRLS COLLEGE (SONEPAT) + HINDU COLLEGE OF ENGINEERING",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:3,students:147,earliestStart:"2026-09-08",trainers:"JASEET, SONU KUMAR",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-006",id:"LLF-006",name:"KESHAV MAHAVIDYALAYA",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:2,students:116,earliestStart:"2026-09-07",trainers:"HARDIK CHHABRA, SHAILENDRA KUMAR TIWARI",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-007",id:"LLF-007",name:"MAHANAND MISSION HARIJAN COLLEGE",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:57,earliestStart:"2026-09-21",trainers:"KAPIL RANA",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-008",id:"LLF-008",name:"SANSKAR EDUCATIONAL GROUP",region:"Delhi Ncr",district:"Delhi",hubSpoke:"Spoke",programme:"AI",batches:2,students:89,earliestStart:"2026-09-29",trainers:"SANJAY KUMAR YADAV",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-009",id:"LLF-009",name:"ALL INDIA JAT HEROES MEMORIAL COLLEGE ROHTAK",region:"Delhi Ncr",district:"Haryana",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:72,earliestStart:"2026-11-11",trainers:"VINAY",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-010",id:"LLF-010",name:"GOVT. COLLEGE SEC-9 GURUGRAM",region:"Delhi Ncr",district:"Haryana",hubSpoke:"Spoke",programme:"AI",batches:1,students:50,earliestStart:"2026-10-27",trainers:"RANJEET PRAJAPATI",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-011",id:"LLF-011",name:"GOVT. POST GRADUATE NEHRU COLLEGE JHAJJAR",region:"Delhi Ncr",district:"Haryana",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:59,earliestStart:"2026-10-21",trainers:"PRINCE",coordinator:"Neeraj",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-012",id:"LLF-012",name:"APS COLLEGE OF ENGINEERING",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"AI",batches:2,students:115,earliestStart:"2026-08-17",trainers:"YATHISH S",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-013",id:"LLF-013",name:"BANGALORE UNIVERSITY",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"AI",batches:2,students:110,earliestStart:"2026-08-17",trainers:"NITHIL DASS",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Yes",coordValid:"N/A – historical",collegeConf:"N/A – historical",owner:"Jeevitha J",status:"Completed",actualDate:"2026-09-18",report:"Yes",obs:"Completed 18 Sep 2026. AI – MCA Batch 2, Module 1 Session 11; trainer Nithil Das; in-person. See HIST-004.",nextStep:"Historical visit recorded; use Visit History for checklist details."},
+  {visitId:"VIS-014",id:"LLF-014",name:"BENGALURU CITY UNIVERSITY",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:3,students:114,earliestStart:"2026-09-28",trainers:"ARUN KUMAR R, S KARTHICK",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-015",id:"LLF-015",name:"GOVERMENT FIRST GRADE COLLEGE HOSKOTE",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:39,earliestStart:"2026-10-14",trainers:"YATHISH KUMAR H R",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Possible duplicate of LLF-016 (spelling 'GOVERMENT').",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-016",id:"LLF-016",name:"GOVERNMENT FIRST GRADE COLLEGE HOSKOTE",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:38,earliestStart:"2026-10-12",trainers:"YATHISH KUMAR H R",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Possible duplicate of LLF-015.",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-017",id:"LLF-017",name:"MAHARANI COLLEGE OF ARTS , COMMERCE, MANAGEMENT AND SCIENCE FOR WOMEN'S",region:"Karnataka",district:"Bengaluru",hubSpoke:"Hub",programme:"CLOUD",batches:4,students:118,earliestStart:"2026-10-06",trainers:"GANESH K, S KARTHICK, SAIMAHITHA RAI",coordinator:"Ganesh",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-018",id:"LLF-018",name:"SEA COLLEGE OF ENGINEERING AND TECHNOLOGY",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"AI",batches:1,students:50,earliestStart:"2026-10-14",trainers:"YATHISH S",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-019",id:"LLF-019",name:"VIJAYA COLLEGE",region:"Karnataka",district:"Bengaluru",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:30,earliestStart:"2026-10-12",trainers:"S KARTHICK",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-020",id:"LLF-020",name:"CAUVERY INSTITUTE OF TECHNOLOGY MANDYA",region:"Karnataka",district:"Mandya",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:5,students:279,earliestStart:"2026-09-21",trainers:"DEEKSHITA, MAHESHWARI, MAHESHWARI M, SHIVAPRASAD B C",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Yes",coordValid:"N/A – historical",collegeConf:"N/A – historical",owner:"Jeevitha J",status:"Completed",actualDate:"2026-10-30",report:"Yes",obs:"Completed 30 Oct 2026. AI – BCA Batch 3, JavaScript; trainer Maheswari (Orion Trainer), observed with Master Trainer Arun Kumar. Source city says Bengaluru; Master says Mandya.",nextStep:"Verify campus/location (Mandya vs Bengaluru)."},
+  {visitId:"VIS-021",id:"LLF-021",name:"K R PETE KRISHNA GOVERNMENT ENGINEERING COLLEGE",region:"Karnataka",district:"Mandya",hubSpoke:"Hub",programme:"AI",batches:2,students:60,earliestStart:"2026-10-27",trainers:"AMULYA",coordinator:"Ganesh",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-022",id:"LLF-022",name:"MYSORE COLLEGE OF ENGINEERING AND MANAGEMENT",region:"Karnataka",district:"Mysuru",hubSpoke:"Spoke",programme:"AI",batches:2,students:125,earliestStart:"2026-09-21",trainers:"NAVEEN JOSHI",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-023",id:"LLF-023",name:"MYSORE UNIVERSITY SCHOOL OF ENGINEERING",region:"Karnataka",district:"Mysuru",hubSpoke:"Spoke",programme:"AI",batches:4,students:193,earliestStart:"2026-10-12",trainers:"CHANDANA, CHANDNA, NAVEEN JOSHI",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-024",id:"LLF-024",name:"KALPATARU INSTITUTE OF TECHNOLOGY",region:"Karnataka",district:"Tumkur",hubSpoke:"Spoke",programme:"AI",batches:7,students:414,earliestStart:"2026-10-14",trainers:"MANISH B, SANDEEP, VEERABHADRA",coordinator:"Ganesh",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-025",id:"LLF-025",name:"GOVT. FIRST GRADE COLLEGE TUMKUR",region:"Karnataka",district:"Tumkuru",hubSpoke:"Hub",programme:"AI",batches:1,students:42,earliestStart:"2026-08-17",trainers:"MANISH B",coordinator:"Ganesh",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-026",id:"LLF-026",name:"POONA COLLEGE OF ARTS ,SCIENCE&COMMERCE",region:"Maharashtra",district:"Pune",hubSpoke:"Spoke",programme:"CLOUD",batches:3,students:141,earliestStart:"2026-11-02",trainers:"RUSHIKESH",coordinator:"Naveen Joshi",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Same college as LLF-027 (Cloud batches).",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-027",id:"LLF-027",name:"POONA COLLEGE OF ARTS, SCIENCE AND COMMERCE, CAMP, PUNE",region:"Maharashtra",district:"Pune",hubSpoke:"Spoke",programme:"AI",batches:1,students:70,earliestStart:"2026-08-18",trainers:"VIVEK KUMAR SHRIVASTAVA",coordinator:"Naveen Joshi",pracheeHub:"No",batchRunning:"Yes",coordValid:"N/A – historical",collegeConf:"N/A – historical",owner:"Rituparna Matkar",status:"Completed",actualDate:"2026-09-07",report:"Yes",obs:"Completed 7 Sep 2026. AI – Python Oops Lesson 1; trainer Vivek Kumar Shrivastava; in-person. See HIST-001.",nextStep:"Historical visit recorded; use Visit History for checklist details."},
+  {visitId:"VIS-028",id:"LLF-028",name:"SARHAD COLLEGE OF ARTS, SCIENCE AND COMMERCE",region:"Maharashtra",district:"Pune",hubSpoke:"Spoke",programme:"AI",batches:1,students:43,earliestStart:"2026-08-21",trainers:"GANESH KUMAR BHAGAVATH",coordinator:"Naveen Joshi",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Same college as LLF-029 (AI batch).",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-029",id:"LLF-029",name:"SARHAD COLLEGE OF ARTS,SCIENCE &COMMERCE",region:"Maharashtra",district:"Pune",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:85,earliestStart:"2026-11-02",trainers:"SHAHEED",coordinator:"Naveen Joshi",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Same college as LLF-028 (Cloud batch).",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-030",id:"LLF-030",name:"SIR PARASHURAMBHAU COLLEGE(SP COLLEGE), MAHARASHTRA, PUNE",region:"Maharashtra",district:"Pune",hubSpoke:"Hub",programme:"AI, CLOUD",batches:2,students:124,earliestStart:"2026-10-05",trainers:"DEEPAK PORWAL, SARIKA",coordinator:"Naveen Joshi",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Check link to HIST-008 (20 Nov visit to Deepak Porwal in Pune).",nextStep:"Reconcile with HIST-008 & validate remaining Cloud batch."},
+  {visitId:"VIS-031",id:"LLF-031",name:"ST. MIRA'S COLLEGE FOR GIRLS, PUNE",region:"Maharashtra",district:"Pune",hubSpoke:"Hub",programme:"AI",batches:2,students:57,earliestStart:"2026-10-26",trainers:"ALI",coordinator:"Naveen Joshi",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-032",id:"LLF-032",name:"ADHIPARASAKTHI COLLEGE OF ENGINEERING",region:"Tamil Nadu",district:"Chennai",hubSpoke:"Spoke",programme:"AI",batches:3,students:189,earliestStart:"2026-09-04",trainers:"A ARUNRAJ, VINITH KUMAR R",coordinator:"Imayavaramban",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-033",id:"LLF-033",name:"P T LEE CHENGALVARAYANAIKAR COLLEGE OF ENGINEERING",region:"Tamil Nadu",district:"Chennai",hubSpoke:"Spoke",programme:"AI",batches:3,students:176,earliestStart:"2026-09-17",trainers:"AMARNATH T, VINITH KUMAR R",coordinator:"Imayavaramban",pracheeHub:"No",batchRunning:"Yes",coordValid:"Yes",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Batch running = Yes & Coordinator validated = Yes.",nextStep:"Get college confirmation to mark Confirmed!"},
+  {visitId:"VIS-034",id:"LLF-034",name:"THANTHAI PERIYAR GOVERNMENT INSTITUTE OF TECHNOLOGY , BAGAYAM, VELLORE DISTRICT",region:"Tamil Nadu",district:"Chennai",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:5,students:290,earliestStart:"2026-09-01",trainers:"A ARUNRAJ, A M BHARANIDHARAN, S N GOKUL SAI",coordinator:"Imayavaramban",pracheeHub:"No",batchRunning:"No",coordValid:"Yes",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Coordinator validated = Yes, but batch not currently running.",nextStep:"Track for batch resumption / Phase 2."},
+  {visitId:"VIS-035",id:"LLF-035",name:"UNIVERSITY COLLEGE OF ENGINEERING,KANCHEEPURAM",region:"Tamil Nadu",district:"Chennai",hubSpoke:"Hub",programme:"AI, CLOUD",batches:3,students:180,earliestStart:"2026-08-28",trainers:"PRABHU, S N GOKUL SAI",coordinator:"Imayavaramban",pracheeHub:"Yes",batchRunning:"No",coordValid:"Yes",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"Coordinator validated = Yes, but batch not currently running.",nextStep:"Track for batch resumption / Phase 2."},
+  {visitId:"VIS-036",id:"LLF-036",name:"ARULMIGU SUBRAMANIYASWAMY GOVERNMENT ARTS AND SCIENCE COLLEGE",region:"Tamil Nadu",district:"Thiruvallur",hubSpoke:"Spoke",programme:"CLOUD",batches:2,students:91,earliestStart:"2026-10-14",trainers:"AMARNATH T",coordinator:"Imayavaramban",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-037",id:"LLF-037",name:"MUTHURANGAM GOVT ARTS COLLEGE",region:"Tamil Nadu",district:"Vellore",hubSpoke:"Spoke",programme:"CLOUD",batches:2,students:89,earliestStart:"2026-10-14",trainers:"A M BHARANIDHARAN",coordinator:"Imayavaramban",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-038",id:"LLF-038",name:"BHASKAR ENGINEERING COLLEGE",region:"Telangana",district:"Hyderabad",hubSpoke:"Spoke",programme:"AI",batches:1,students:64,earliestStart:"2026-08-19",trainers:"GUNTHALA SANJEEVULU",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-039",id:"LLF-039",name:"BJR GOVT. DEGREE COLLEGE, NARYANGUDA",region:"Telangana",district:"Hyderabad",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:53,earliestStart:"2026-09-22",trainers:"ANURAJ C R",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-040",id:"LLF-040",name:"GOVT. CITY COLLEGE, NAYAPUL, HYDERABAD",region:"Telangana",district:"Hyderabad",hubSpoke:"Spoke",programme:"AI, CLOUD",batches:2,students:63,earliestStart:"2026-08-17",trainers:"GUNTHALA SANJEEVULU, TAUSIF MALIK",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-041",id:"LLF-041",name:"GOVT. DEGREE COLLEGE FOR WOMEN'S BEGUMPET",region:"Telangana",district:"Hyderabad",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:51,earliestStart:"2026-09-18",trainers:"JALAGAM GERSHOM",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-042",id:"LLF-042",name:"INDIRA PRIYADARSHINI GOVT. DEGREE COLLEGE, NAMPALLY",region:"Telangana",district:"Hyderabad",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:49,earliestStart:"2026-09-21",trainers:"KRISHNA GHOSH",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-043",id:"LLF-043",name:"JNTUH UNIVERSITY COLLEGE OF ENGINEERING JAGTIAL",region:"Telangana",district:"Jagtial",hubSpoke:"Spoke",programme:"AI",batches:3,students:173,earliestStart:"2026-10-05",trainers:"SANJEEV KUMAR",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-044",id:"LLF-044",name:"GOVT DEGREE COLLEGE FOR WOMEN'S KARIMNAGAR",region:"Telangana",district:"Karimnagar",hubSpoke:"Hub",programme:"CLOUD",batches:1,students:48,earliestStart:"2026-11-10",trainers:"SHRIYA",coordinator:"Ayub Khan",pracheeHub:"Yes",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-045",id:"LLF-045",name:"TASK REGIONAL CENTRE KARIMNAGAR",region:"Telangana",district:"Karimnagar",hubSpoke:"Spoke",programme:"AI",batches:1,students:40,earliestStart:"2026-10-30",trainers:"SUNIL",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-046",id:"LLF-046",name:"TASK REGIONAL CENTRE, KHAMMAM",region:"Telangana",district:"Khammam",hubSpoke:"Spoke",programme:"AI",batches:1,students:38,earliestStart:"2026-10-27",trainers:"PILLI HEMA SAI CHANDRIKA",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-047",id:"LLF-047",name:"MINA INSTITUTE OF ENGINEERING AND TECHNOLOGY FOR WOMEN",region:"Telangana",district:"Nalgonda",hubSpoke:"Spoke",programme:"AI",batches:3,students:139,earliestStart:"2026-08-17",trainers:"VENNA BHARAT",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-048",id:"LLF-048",name:"TASK_RC_NALGONDA",region:"Telangana",district:"Nalgonda",hubSpoke:"Spoke",programme:"CLOUD",batches:1,students:39,earliestStart:"2026-11-06",trainers:"SANDEEP",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"},
+  {visitId:"VIS-049",id:"LLF-049",name:"UNIVERSITY COLLEGE OF ENGINEERING WANAPARTHY",region:"Telangana",district:"Wanaparthy",hubSpoke:"Spoke",programme:"AI",batches:2,students:106,earliestStart:"2026-08-17",trainers:"VEMULA SREENIVASULU",coordinator:"Ayub Khan",pracheeHub:"No",batchRunning:"Pending",coordValid:"Pending",collegeConf:"Pending",owner:"Rituparna Matkar",status:"Not planned",actualDate:"",report:"Pending",obs:"",nextStep:"Await State Coordinator validation"}
+];
+
+const LEADERSHIP = [
+  {leader:"Usha Bhaskar",role:"Senior leadership",region:"Delhi NCR / Gurugram",window:"3–4 Dec 2026",coord:"Neeraj",support:"Rituparna / Shruti",avail:"Pending",college:"Pending",status:"Tentative",notes:"Delhi on 3 Dec; Gurugram / nearby on 4 Dec if suitable college is confirmed."},
+  {leader:"Nikhil Pingle",role:"COO",region:"Delhi NCR",window:"16 Dec 2026",coord:"Neeraj",support:"Prachee / local M&E",avail:"Pending",college:"Pending",status:"Tentative",notes:"Keep to 1–2 high-value colleges; confirm COO availability."},
+  {leader:"Amudha G",role:"Senior leadership",region:"Tamil Nadu / Chennai",window:"To confirm",coord:"Imayavaramban",support:"Jayashree / Anitha",avail:"Pending",college:"Pending",status:"Not planned",notes:"Chennai visit; align with active batch."},
+  {leader:"Vijay Thiagarajan",role:"Senior management",region:"Karnataka / Bengaluru",window:"To confirm",coord:"Ganesh",support:"Sandeep / Jeevitha",avail:"Pending",college:"Pending",status:"Not planned",notes:"Bengaluru hub / selected spoke."},
+  {leader:"Neha Sharma",role:"Senior management",region:"Tamil Nadu + Telangana",window:"To confirm",coord:"Imayavaramban / Ayub",support:"Regional M&E team",avail:"Pending",college:"Pending",status:"Not planned",notes:"Plan one visit in each state if travel availability permits."},
+  {leader:"Prachee Srivastava",role:"Hub college visit lead",region:"All regions / all hubs (8)",window:"Rolling: Phase 1",coord:"Relevant State Coordinator",support:"Rituparna / local M&E",avail:"Pending",college:"Pending",status:"Not planned",notes:"Visit all hub colleges; track each hub institution in Visit Planner."},
+  {leader:"Shruti Khare",role:"Manager visit",region:"Gurugram / nearby only",window:"3–4 Dec window preferred",coord:"Neeraj",support:"Prachee / local team",avail:"Pending",college:"Pending",status:"Not planned",notes:"Keep geography local and limited."}
+];
+
+const HISTORY = [
+  {id:"HIST-001",date:"2026-09-07",cat:"Campus M&E visit",loc:"Maharashtra • Pune",inst:"POONA COLLEGE OF ARTS, SCIENCE AND COMMERCE, CAMP, PUNE",trainer:"Vivek Kumar Shrivastava (LLF)",session:"AI — Python Oops Lesson 1 (In-person)",visitor:"Rituparna",notes:"Announced visit; cohort/batch ID not recorded in checklist."},
+  {id:"HIST-002",date:"2026-09-09",cat:"Campus M&E visit",loc:"Delhi • Delhi (as recorded)",inst:"Gurugram University – Cybersecurity",trainer:"Mr Anuj Khare (LLF)",session:"AI — Module 1, Session 1 (In-person)",visitor:"Pramugdha",notes:"Announced visit; hub/spoke status not confirmed in this checklist."},
+  {id:"HIST-003",date:"2026-09-09",cat:"Campus M&E visit",loc:"Delhi • Delhi (as recorded)",inst:"Gurugram University – IoT",trainer:"Mr Anuj Khare (LLF)",session:"AI — Module 1, Session 1; 11:00–12:00 (In-person)",visitor:"Pramugdha",notes:"Second session at same college on same date (counts as 1 institution)."},
+  {id:"HIST-004",date:"2026-09-18",cat:"Campus M&E visit",loc:"Karnataka • Bengaluru",inst:"Bangalore University – MCA Batch 2",trainer:"Mr Nithil Das (LLF)",session:"AI — Module 1, Session 11 (In-person)",visitor:"Jeevitha",notes:"Announced visit."},
+  {visitId:"HIST-005",id:"HIST-005",date:"2026-10-30",cat:"Campus M&E visit",loc:"Karnataka • Bengaluru (Master: Mandya)",inst:"Cauvery Institute of Technology – BCA / Batch 3",trainer:"Maheswari (Orion / LLF)",session:"AI — Module 1, Session 15 – JavaScript (In-person)",visitor:"Jeevitha",notes:"Observed with Master Trainer Arun Kumar. Verify Mandya vs Bengaluru."},
+  {id:"HIST-006",date:"2026-10-23",cat:"Online ToT / Master Trainer",loc:"Online",inst:"Online ToT (multi-institution) – LLF Trainer cohort",trainer:"Mr Sanjeev Kumar (Master)",session:"AI — Module 5 Capstone: LangGraph (Live online)",visitor:"Rituparna",notes:"Unannounced observation; excluded from college coverage."},
+  {id:"HIST-007",date:"2026-11-02",cat:"Online ToT / Master Trainer",loc:"Online",inst:"Online ToT (LLF Trainers) – 5 trainers",trainer:"Mr Neeraj (Master)",session:"AI — Module 2: React Part 2 (Live online)",visitor:"Rituparna",notes:"Unannounced observation; excluded from college coverage."},
+  {id:"HIST-008",date:"2026-11-20",cat:"Campus M&E visit",loc:"Maharashtra • Pune",inst:"Offline (Unlinked — matches Deepak Porwal / LLF-030)",trainer:"Deepak Porwal (LLF)",session:"AI — Module 1: Python (In-person)",visitor:"Rituparna",notes:"Unannounced in-person visit. Needs linking to Visit Planner (VIS-030)."}
+];
+
+const TRAINER_DIRECTORY = [
+  {name:"Rituparna Matkar",phone:"8698001375",role:"Assistant General Manager"},
+  {name:"Jalagam Gershom",phone:"9908122939",role:"Manager"},
+  {name:"Shiva Prasad",phone:"9343747963",role:"Assistant Manager"},
+  {name:"Deepak Porwal",phone:"7985566860",role:"Assistant Manager"},
+  {name:"Neeraj",phone:"8920217577",role:"Senior Manager"},
+  {name:"Imayavaramban S",phone:"9865032938",role:"Senior Manager"},
+  {name:"Naveen Joshi",phone:"7411566604",role:"Manager"},
+  {name:"Arunkumar R",phone:"8050710720",role:"Senior Manager"},
+  {name:"Sanjeev",phone:"8860223417",role:"Assistant Manager"},
+  {name:"Ranjeet Prajapati",phone:"9910713352",role:"Assistant Manager"},
+  {name:"Ganesh K",phone:"7760096330",role:"Senior Manager"},
+  {name:"Kapil Rana",phone:"9837965009",role:"Assistant Manager"},
+  {name:"Amarnath T",phone:"8870784135",role:"Assistant Manager"},
+  {name:"A M Bharanidharan",phone:"8056107248",role:"Assistant Manager"},
+  {name:"Yathish Kumar H R",phone:"9880024516",role:"Assistant Manager"},
+  {name:"Yathish S",phone:"9743671080",role:"Assistant Manager"},
+  {name:"S Karthik",phone:"9353135872",role:"Assistant Manager"},
+  {name:"A Arunraj",phone:"8144966882",role:"Asst Manager"},
+  {name:"Shailendra Kumar Tiwari",phone:"7987794892",role:"Assistant Manager"},
+  {name:"Sonu Kumar",phone:"9319263940",role:"Assistant Manager"},
+  {name:"Arun Kumar Shukla",phone:"9871957402",role:"Assistant Manager"},
+  {name:"Anuj Khare",phone:"9691749158",role:"Assistant Manager"},
+  {name:"Tanya Kumari",phone:"9334403014",role:"Assistant Manager"},
+  {name:"Pankaj Kumar",phone:"7508543249",role:"Assistant Manager"},
+  {name:"Sanjay Kumar Yadav",phone:"9041176459",role:"Assistant Manager"},
+  {name:"Nithil Dass",phone:"8867807148",role:"Assistant Manager"},
+  {name:"Siddagouda A Patil",phone:"9900970030",role:"Assistant Manager"},
+  {name:"Manish B",phone:"8553552881",role:"Assistant Manager"},
+  {name:"S N Gokul Sai",phone:"8870765495",role:"Assistant Manager"},
+  {name:"Ganesh Kumar Bhagavath",phone:"8792115138",role:"Manager"},
+  {name:"Ajaz Ahmad Lone",phone:"7780888828",role:"Assistant Manager"},
+  {name:"Krishna Ghosh",phone:"7908941548",role:"Assistant Manager"},
+  {name:"Vemula Sreenivasulu",phone:"9121194616",role:"Assistant Manager"},
+  {name:"A Ramesh",phone:"9966460255",role:"Senior Officer"},
+  {name:"Shiv Ram Gurjar",phone:"6377641290",role:"Assistant Manager"},
+  {name:"Gunthala Sanjeevulu",phone:"9154332260",role:"Assistant Manager"},
+  {name:"Jyotiram",phone:"9980171400",role:"Sr. Manager"},
+  {name:"Hemanth S",phone:"8618642868",role:"Senior Officer"},
+  {name:"Venna Bharat",phone:"9494024013",role:"Assistant Manager"},
+  {name:"Pilli Hema Sai Chandrika",phone:"7997270302",role:"Assistant Manager"},
+  {name:"Vivek Shriwas",phone:"9630427269",role:"Assistant Manager"},
+  {name:"Vivek Kumar Shrivastava",phone:"9691914559",role:"Assistant Manager"},
+  {name:"M Dhanalakshmi",phone:"9566751427",role:"Assistant Manager"},
+  {name:"Mohammed Abdul Mohiz",phone:"9885913241",role:"Assistant Manager"},
+  {name:"Raichur Ayub Khan",phone:"9550335404",role:"Manager"},
+  {name:"Manish Sharma",phone:"8467840545",role:"Assistant Manager"},
+  {name:"Vinith Kumar R",phone:"9944049376",role:"Assistant Manager"},
+  {name:"Anuraj C",phone:"7416501140",role:"Manager"},
+  {name:"Saimahitha",phone:"6366145343",role:"Manager"}
+];
+
+const TARGET_COMPARE = [
+  {state:"Karnataka",tHei:24,tStud:5754,oBatch:72,oStud:4081,lBatch:27,lStud:1673,mHei:14,mStud:1727},
+  {state:"Telangana",tHei:24,tStud:7811,oBatch:66,oStud:3810,lBatch:22,lStud:1286,mHei:12,mStud:863},
+  {state:"Delhi NCR",tHei:18,tStud:3210,oBatch:34,oStud:1879,lBatch:22,lStud:1306,mHei:11,mStud:985},
+  {state:"Tamil Nadu",tHei:12,tStud:2088,oBatch:23,oStud:1099,lBatch:16,oStud2:0,lStud:989,mHei:6,mStud:1015},
+  {state:"Maharashtra",tHei:12,tStud:2736,oBatch:41,oStud:2159,lBatch:11,lStud:577,mHei:6,mStud:520}
+];
+
+const MISSING_COLLEGES = [
+  {name:"BALAJI INSTITUTE OF TECHNOLOGY AND SCIENCE, WARANGAL",state:"Telangana",district:"Warangal",agency:"ORION",prog:"AI + Cloud",batches:13,students:706,evidence:"13 batch sheets submitted (CSE/CSM/CSD/CSO/CSW/ECE/EEE)"},
+  {name:"GOVERNMENT FIRST GRADE COLLEGE FOR WOMEN, KOLAR",state:"Karnataka",district:"Kolar",agency:"ORION",prog:"Cloud",batches:4,students:181,evidence:"4 batch sheets submitted (BSc CS x2, BCA x2)"},
+  {name:"VIDYA VIKAS ENGINEERING & TECHNOLOGY MYSORE",state:"Karnataka",district:"Mysuru",agency:"ORION",prog:"AI",batches:3,students:175,evidence:"3 batch sheets submitted (start 21 Sep 2026, Naveen)"},
+  {name:"GOVERNMENT SCIENCE COLLEGE HASSAN",state:"Karnataka",district:"Hassan",agency:"ORION",prog:"Cloud",batches:3,students:155,evidence:"3 BCA batch sheets submitted (start 1 Oct 2026)"},
+  {name:"JNTUH UNIVERSITY COLLEGE OF ENGINEERING SULTANPUR",state:"Telangana",district:"Sangareddy",agency:"ORION",prog:"AI",batches:3,students:134,evidence:"3 batch sheets submitted (CSE 47, AIML 43, ECE 44)"},
+  {name:"UNIVERSITY COLLEGE OF ENGINEERING, ARANI",state:"Tamil Nadu",district:"Tiruvannamalai",agency:"ORION",prog:"AI + Cloud",batches:3,students:117,evidence:"3 batch sheets submitted (CSE 41, ECE 43, EEE 33)"},
+  {name:"NAGARJUNA GOVT. DEGREE COLLEGE, NALGONDA",state:"Telangana",district:"Nalgonda",agency:"ORION",prog:"Cloud",batches:2,students:107,evidence:"2 batch sheets submitted (BSc CS 65, BCA+MSc 42)"},
+  {name:"MVS GOVT. DEGREE COLLEGE, MAHABUBNAGAR (HUB)",state:"Telangana",district:"Mahabubnagar",agency:"ORION",prog:"Cloud",batches:2,students:105,evidence:"2 batch sheets submitted (61 + 44, start 28 Sep)"},
+  {name:"JNTU-H UNIVERSITY COLLEGE OF ENGINEERING, RAJANNA SIRCILLA",state:"Telangana",district:"Rajanna Sircilla",agency:"ORION",prog:"AI + Cloud",batches:2,students:93,evidence:"2 batch sheets submitted (CSE+ECE 69, EEE 24)"},
+  {name:"KL MEHTA DAYANAND COLLEGE FOR WOMEN",state:"Delhi NCR",district:"Faridabad / Haryana",agency:"ORION",prog:"Cloud",batches:2,students:92,evidence:"2 BCA batch sheets submitted (51 + 41)"},
+  {name:"GOVT. DEGREE COLLEGE (A), SIDDIPET",state:"Telangana",district:"Siddipet",agency:"ORION",prog:"Cloud",batches:1,students:71,evidence:"1 batch sheet submitted (start 28 Sep / 5 Oct)"},
+  {name:"NTR GOVT. DEGREE COLLEGE, MAHABUBNAGAR",state:"Telangana",district:"Mahabubnagar",agency:"ORION",prog:"Cloud",batches:1,students:68,evidence:"1 BSc CS batch sheet submitted (68 students)"},
+  {name:"PT. NRS GOVT COLLEGE ROHTAK",state:"Delhi NCR",district:"Haryana",agency:"ORION",prog:"Cloud",batches:1,students:64,evidence:"1 BCA batch sheet submitted (Trainer: Kapil)"},
+  {name:"TARA GOVT. COLLEGE, SANGAREDDY",state:"Telangana",district:"Sangareddy",agency:"ORION",prog:"Cloud",batches:1,students:53,evidence:"1 BSc CS batch sheet submitted (start 28 Sep)"},
+  {name:"GOVT. DEGREE COLLEGE, MEDAK",state:"Telangana",district:"Medak",agency:"ORION",prog:"Cloud",batches:1,students:50,evidence:"1 BSc CS batch sheet submitted (start 5 Oct)"},
+  {name:"TASK REGIONAL CENTRE, NIZAMABAD",state:"Telangana",district:"Nizamabad",agency:"ORION",prog:"Cloud",batches:1,students:40,evidence:"FITT submission row 72 (start 12 Nov 2026)"}
+];
+
+const CROSSCHECK_ALERTS = [
+  {cls:"danger",icon:"🔴",title:"VIS-034 & VIS-035 Running Status Conflict",desc:"M&E Visit Planner marks TPGIT Vellore (VIS-034) and UCE Kancheepuram (VIS-035) as 'Batch running = No', but Dataset 2 confirms active start dates (Aug–Oct 2026) and 290 / 180 submitted students."},
+  {cls:"warn",icon:"🟡",title:"49 M&E Rows = 46 Unique Institutions",desc:"Dataset 2 confirms LLF-015 & LLF-016 (Hoskote), LLF-026 & LLF-027 (Poona College), and LLF-028 & LLF-029 (Sarhad College) are split IDs for 3 colleges—reducing 49 rows to 46 unique HEIs."},
+  {cls:"warn",icon:"🟠",title:"Over-Enrolled Batches (Negative Pending)",desc:"Hindu Girls College (-13, -16), Gurugram Univ MCA (-9), BCU MSc CS (-8), APS ISE (-15), Cauvery CS (-11 each), and TPGIT Vellore (-2, -5) have more submitted students than planned capacity."},
+  {cls:"info",icon:"🔵",title:"State / District Mapping Typos in Source",desc:"S.I.V.E.T. College is tagged 'BENGALURU, KARNATAKA' in Batch Row 61 (Imayavaramban) but is actually in 'CHENNAI, TAMIL NADU' in the 90-HEI Master. TASK RC Nalgonda is tagged 'Mahabubnagar' in FITT Row 69."}
+];
+
+// === STATE ===
+let state = {
+  tab: "overview",
+  search: "",
+  region: "ALL",
+  hubSpoke: "ALL",
+  programme: "ALL",
+  status: "ALL",
+  sortKey: "visitId",
+  sortAsc: true
+};
+
+// === HELPERS ===
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("en-IN");
+
+function getDerivedStatus(row) {
+  if (row.status === "Completed") return "Completed";
+  if (row.coordValid === "Yes") return "Ready";
+  return row.status;
+}
+
+function getFiltered() {
+  const q = state.search.trim().toLowerCase();
+  return INSTITUTIONS.filter(r => {
+    if (state.region !== "ALL" && r.region !== state.region) return false;
+    if (state.hubSpoke !== "ALL" && r.hubSpoke !== state.hubSpoke) return false;
+    if (state.programme !== "ALL" && r.programme !== state.programme) return false;
+    if (state.status !== "ALL" && getDerivedStatus(r) !== state.status) return false;
+    if (q) {
+      const hay = `${r.visitId} ${r.id} ${r.name} ${r.district} ${r.region} ${r.trainers} ${r.coordinator} ${r.owner}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function statusBadge(row) {
+  const ds = getDerivedStatus(row);
+  if (ds === "Completed") return `<span class="badge badge-completed">✓ Completed</span>`;
+  if (ds === "Ready") return `<span class="badge badge-ready">⚡ Coord. Validated</span>`;
+  return `<span class="badge badge-notplanned">Not Planned</span>`;
+}
+
+function valPill(val, label) {
+  if (val === "Yes") return `<span class="badge badge-yes">${label}: Yes</span>`;
+  if (val === "No") return `<span class="badge badge-no">${label}: No</span>`;
+  if (val.startsWith("N/A")) return `<span class="badge badge-completed">Historical</span>`;
+  return `<span class="badge badge-pending">${label}: Pending</span>`;
+}
+
+// === RENDER FUNCTIONS ===
+function renderKPIs(rows) {
+  const totalInst = rows.length;
+  const totalStudents = rows.reduce((s, r) => s + r.students, 0);
+  const totalBatches = rows.reduce((s, r) => s + r.batches, 0);
+  const completed = rows.filter(r => r.status === "Completed").length;
+  const coordReady = rows.filter(r => r.coordValid === "Yes").length;
+  const hubs = rows.filter(r => r.hubSpoke === "Hub").length;
+  const pct = totalInst ? ((completed / totalInst) * 100).toFixed(1) : "0.0";
+
+  $("kpiGrid").innerHTML = `
+    <div class="kpi-card" style="--accent: var(--primary);">
+      <div class="kpi-label">Institutions in Scope <span>🏛️</span></div>
+      <div class="kpi-value num">${fmt(totalInst)}</div>
+      <div class="kpi-sub num">${fmt(totalBatches)} batches • ${fmt(totalStudents)} students</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--emerald);">
+      <div class="kpi-label">Verified Completed Visits <span>✅</span></div>
+      <div class="kpi-value num">${completed} <span style="font-size:15px;font-weight:600;color:var(--text-subtle);">(${pct}%)</span></div>
+      <div class="kpi-sub">All 4 reports submitted • +1 unlinked (HIST-008)</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--rose);">
+      <div class="kpi-label">Phase 1 Confirmed Visits <span>📅</span></div>
+      <div class="kpi-value num">0</div>
+      <div class="kpi-sub">${coordReady} awaiting college/batch • ${totalInst - completed - coordReady} pending</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--violet);">
+      <div class="kpi-label">Hub Colleges (Prachee) <span>🎯</span></div>
+      <div class="kpi-value num">${hubs}</div>
+      <div class="kpi-sub">${rows.filter(r => r.hubSpoke === "Hub" && r.status === "Completed").length} completed • ${rows.filter(r => r.hubSpoke === "Hub" && r.status !== "Completed").length} remaining</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--amber);">
+      <div class="kpi-label">Student Reach Covered <span>🎓</span></div>
+      <div class="kpi-value num">${fmt(rows.filter(r => r.status === "Completed").reduce((s, r) => s + r.students, 0))}</div>
+      <div class="kpi-sub num">of ${fmt(totalStudents)} total reported students</div>
+    </div>
+  `;
+}
+
+function renderRegions() {
+  const regions = Object.keys(REGIONS_META);
+  $("regionList").innerHTML = regions.map(reg => {
+    const meta = REGIONS_META[reg];
+    const items = INSTITUTIONS.filter(r => r.region === reg);
+    const comp = items.filter(r => r.status === "Completed").length;
+    const students = items.reduce((s, r) => s + r.students, 0);
+    const batches = items.reduce((s, r) => s + r.batches, 0);
+    const pct = ((comp / items.length) * 100).toFixed(0);
+    const isSelected = state.region === reg;
+    return `
+      <div class="region-item" style="${isSelected ? 'border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft);' : ''}" onclick="toggleRegionFilter('${reg}')">
+        <div class="region-top">
+          <div class="region-name">
+            ${reg === "Delhi Ncr" ? "Delhi NCR" : reg}
+            ${meta.activeNow ? '<span class="badge badge-tentative">Active Window</span>' : ''}
+          </div>
+          <div class="region-stats num">
+            <span><strong>${comp}/${items.length}</strong> visited (${pct}%)</span>
+            <span><strong>${batches}</strong> batches</span>
+            <span><strong>${fmt(students)}</strong> students</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${pct}%;"></div>
+        </div>
+        <div class="region-meta">
+          <span>Coordinator: <strong>${meta.coordinator}</strong></span>
+          <span>Rituparna Window: <strong>${meta.window}</strong> • ${meta.notes}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderGantt() {
+  // Phase 1: 24 Nov (day 0) to 23 Dec (day 29) -> 30 days
+  const totalDays = 30;
+  const todayDay = 4; // 28 Nov = day 4
+  const todayLeft = ((todayDay + 0.5) / totalDays) * 100;
+
+  const rows = Object.keys(REGIONS_META).map(reg => {
+    const m = REGIONS_META[reg];
+    const left = (m.startDay / totalDays) * 100;
+    const width = ((m.endDay - m.startDay + 1) / totalDays) * 100;
+    return `
+      <div class="gantt-row">
+        <div class="gantt-label">${reg === "Delhi Ncr" ? "Delhi NCR" : reg}</div>
+        <div class="gantt-track">
+          <div class="gantt-today" style="left: ${todayLeft}%;"></div>
+          <div class="gantt-bar ${m.activeNow ? 'active-now' : ''}" style="left: ${left}%; width: ${Math.max(width, 9)}%;" title="${m.window}: ${m.notes}">
+            ${m.window}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  $("ganttChart").innerHTML = `
+    <div class="gantt-header">
+      <div>Region</div>
+      <div class="gantt-dates">
+        <span>24 Nov</span>
+        <span>3 Dec (Usha/Shruti)</span>
+        <span>16 Dec (Nikhil)</span>
+        <span>23 Dec</span>
+      </div>
+    </div>
+    ${rows}
+  `;
+}
+
+function renderCharts(rows) {
+  const total = rows.length || 1;
+  const ai = rows.filter(r => r.programme === "AI").length;
+  const cloud = rows.filter(r => r.programme === "CLOUD").length;
+  const both = rows.filter(r => r.programme === "AI, CLOUD").length;
+
+  const bars = [
+    { label: "AI Only", count: ai, color: "#2563eb" },
+    { label: "Cloud Only", count: cloud, color: "#059669" },
+    { label: "AI + Cloud", count: both, color: "#7c3aed" }
+  ];
+
+  $("programmeChart").innerHTML = bars.map(b => `
+    <div class="bar-row">
+      <div style="font-weight:600;">${b.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(b.count / total) * 100}%; background:${b.color};"></div>
+      </div>
+      <div class="num" style="text-align:right;font-weight:700;">${b.count} (${Math.round((b.count / total) * 100)}%)</div>
+    </div>
+  `).join("");
+
+  const hubs = rows.filter(r => r.hubSpoke === "Hub");
+  $("hubPills").innerHTML = hubs.length
+    ? hubs.map(h => `
+        <span class="badge ${h.status === 'Completed' ? 'badge-completed' : 'badge-hub'}" style="cursor:pointer;" onclick="openModal('${h.visitId}')">
+          ${h.status === 'Completed' ? '✓ ' : ''}${h.id} • ${h.name.split('(')[0].slice(0, 26)}${h.name.length > 26 ? '…' : ''}
+        </span>
+      `).join("")
+    : `<span class="card-subtitle">No hubs in current filter</span>`;
+}
+
+function renderPlanner(rows) {
+  const sorted = [...rows].sort((a, b) => {
+    let va = a[state.sortKey], vb = b[state.sortKey];
+    if (typeof va === "number" && typeof vb === "number") {
+      return state.sortAsc ? va - vb : vb - va;
+    }
+    return state.sortAsc
+      ? String(va).localeCompare(String(vb))
+      : String(vb).localeCompare(String(va));
+  });
+
+  $("countPlanner").textContent = rows.length;
+  $("plannerShowing").textContent = `Showing ${sorted.length} of ${INSTITUTIONS.length} institutions`;
+
+  $("plannerBody").innerHTML = sorted.map(r => `
+    <tr class="clickable" onclick="openModal('${r.visitId}')">
+      <td class="num"><strong>${r.visitId}</strong><br/><span style="font-size:11px;color:var(--text-subtle);">${r.id}</span></td>
+      <td style="max-width:280px;">
+        <strong>${r.name}</strong>
+        ${r.obs ? `<div style="font-size:11px;color:var(--amber);margin-top:2px;">⚠ ${r.obs.slice(0, 72)}${r.obs.length > 72 ? '…' : ''}</div>` : ''}
+      </td>
+      <td>${r.region === "Delhi Ncr" ? "Delhi NCR" : r.region}<br/><span style="font-size:11px;color:var(--text-subtle);">${r.district}</span></td>
+      <td><span class="badge ${r.hubSpoke === 'Hub' ? 'badge-hub' : 'badge-spoke'}">${r.hubSpoke}</span></td>
+      <td>${r.programme}</td>
+      <td class="num">${r.batches}</td>
+      <td class="num"><strong>${fmt(r.students)}</strong></td>
+      <td>${r.coordinator}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${r.status === 'Completed'
+            ? '<span class="badge badge-completed">Historical / Verified</span>'
+            : `${valPill(r.batchRunning, 'Batch')} ${valPill(r.coordValid, 'Coord')} ${valPill(r.collegeConf, 'College')}`
+          }
+        </div>
+      </td>
+      <td>${statusBadge(r)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderLeadership() {
+  $("leadershipBody").innerHTML = LEADERSHIP.map(l => `
+    <tr>
+      <td><strong>${l.leader}</strong></td>
+      <td>${l.role}</td>
+      <td>${l.region}</td>
+      <td><strong>${l.window}</strong></td>
+      <td>${l.coord}</td>
+      <td>${l.support}</td>
+      <td>${valPill(l.avail, 'Avail')} ${valPill(l.college, 'Col')}</td>
+      <td><span class="badge ${l.status === 'Tentative' ? 'badge-tentative' : 'badge-notplanned'}">${l.status}</span></td>
+      <td style="max-width:260px;color:var(--text-muted);">${l.notes}</td>
+    </tr>
+  `).join("");
+}
+
+function renderHistory() {
+  $("historyBody").innerHTML = HISTORY.map(h => `
+    <tr>
+      <td class="num"><strong>${h.id}</strong></td>
+      <td class="num" style="white-space:nowrap;">${h.date}</td>
+      <td><span class="badge ${h.cat.includes('Online') ? 'badge-tentative' : 'badge-completed'}">${h.cat}</span></td>
+      <td>${h.loc}</td>
+      <td><strong>${h.inst}</strong></td>
+      <td>${h.trainer}</td>
+      <td>${h.session}</td>
+      <td>${h.visitor}</td>
+      <td style="max-width:240px;color:var(--text-muted);">${h.notes}</td>
+    </tr>
+  `).join("");
+}
+
+function renderCrossCheck() {
+  $("targetCompareBody").innerHTML = TARGET_COMPARE.map(t => `
+    <tr>
+      <td><strong>${t.state}</strong></td>
+      <td class="num">${t.tHei} HEIs • <strong>${fmt(t.tStud)}</strong></td>
+      <td class="num">${t.oBatch} • ${fmt(t.oStud)}</td>
+      <td class="num">${t.lBatch} • ${fmt(t.lStud)}</td>
+      <td class="num"><strong>${t.mHei}</strong> • <strong>${fmt(t.mStud)}</strong></td>
+    </tr>
+  `).join("") + `
+    <tr style="background:var(--surface-2);font-weight:700;">
+      <td>TOTAL</td>
+      <td class="num">90 HEIs • 21,599</td>
+      <td class="num">236 • 13,028</td>
+      <td class="num">98 • 5,831</td>
+      <td class="num">49 (46 uniq.) • 5,110</td>
+    </tr>
+  `;
+
+  $("crossCheckAlerts").innerHTML = CROSSCHECK_ALERTS.map(a => `
+    <div class="alert-item ${a.cls}">
+      <span>${a.icon}</span>
+      <div><strong>${a.title}:</strong> ${a.desc}</div>
+    </div>
+  `).join("");
+
+  $("missingCollegesBody").innerHTML = MISSING_COLLEGES.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.state}</td>
+      <td>${c.district}</td>
+      <td><span class="badge badge-hub">${c.agency}</span></td>
+      <td>${c.prog}</td>
+      <td class="num"><strong>${c.batches}</strong></td>
+      <td class="num"><strong>${fmt(c.students)}</strong></td>
+      <td style="color:var(--text-muted);">${c.evidence}</td>
+    </tr>
+  `).join("");
+}
+
+function renderTrainers() {
+  const q = state.search.trim().toLowerCase();
+  const list = TRAINER_DIRECTORY.filter(t => {
+    if (!q) return true;
+    return `${t.name} ${t.role} ${t.phone}`.toLowerCase().includes(q);
+  });
+  $("trainersBody").innerHTML = list.map((t, idx) => {
+    const first = t.name.split(" ")[0].toLowerCase();
+    const matches = INSTITUTIONS.filter(i =>
+      i.trainers.toLowerCase().includes(first) ||
+      i.coordinator.toLowerCase().includes(first) ||
+      i.owner.toLowerCase().includes(first)
+    );
+    return `
+      <tr>
+        <td class="num">${idx + 1}</td>
+        <td><strong>${t.name}</strong></td>
+        <td><span class="badge ${t.role.includes('Senior') || t.role.includes('General') || t.role === 'Manager' ? 'badge-confirmed' : 'badge-spoke'}">${t.role}</span></td>
+        <td class="num"><strong>${t.phone}</strong></td>
+        <td style="max-width:360px;color:var(--text-muted);">
+          ${matches.length ? matches.slice(0, 4).map(m => `<span class="badge badge-spoke" style="margin:2px;cursor:pointer;" onclick="openModal('${m.visitId}')">${m.id}</span>`).join("") + (matches.length > 4 ? ` +${matches.length - 4} more` : '') : '—'}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+const WEEKLY_TREND = [
+  {w:"Aug 17",val:825},{w:"Aug 24",val:61},{w:"Aug 31",val:574},{w:"Sep 7",val:230},
+  {w:"Sep 14",val:244},{w:"Sep 21",val:427},{w:"Sep 28",val:192},{w:"Oct 5",val:390},
+  {w:"Oct 12",val:719},{w:"Oct 19",val:464},{w:"Oct 26",val:496},{w:"Nov 2",val:265},{w:"Nov 9",val:48}
+];
+
+function renderVisualCharts(rows) {
+  // 1. State-wise Target vs M&E Planner vs Visited (Grouped Bar SVG)
+  const visitedByState = {
+    "Karnataka": 389,
+    "Telangana": 0,
+    "Delhi NCR": 178,
+    "Tamil Nadu": 0,
+    "Maharashtra": 70
+  };
+  const maxVal = 8000;
+  const W = 440, H = 210, padL = 36, padB = 28, padT = 14, padR = 10;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const grpW = plotW / TARGET_COMPARE.length;
+
+  let gridLines = [0, 2000, 4000, 6000, 8000].map(v => {
+    const y = padT + plotH - (v / maxVal) * plotH;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>
+            <text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--text-subtle)">${v ? (v/1000)+'k' : '0'}</text>`;
+  }).join("");
+
+  let barsSvg = TARGET_COMPARE.map((d, i) => {
+    const x0 = padL + i * grpW + 10;
+    const bw = 14;
+    const hT = (d.tStud / maxVal) * plotH;
+    const hM = (d.mStud / maxVal) * plotH;
+    const vis = visitedByState[d.state] || 0;
+    const hV = Math.max((vis / maxVal) * plotH, vis > 0 ? 3 : 0);
+    const shortName = d.state === "Maharashtra" ? "MH" : d.state === "Karnataka" ? "KA" : d.state === "Telangana" ? "TG" : d.state === "Tamil Nadu" ? "TN" : "NCR";
+    return `
+      <rect x="${x0}" y="${padT + plotH - hT}" width="${bw}" height="${hT}" rx="2" fill="#cbd5e1"><title>${d.state} Target: ${fmt(d.tStud)}</title></rect>
+      <rect x="${x0 + bw + 2}" y="${padT + plotH - hM}" width="${bw}" height="${hM}" rx="2" fill="#2563eb"><title>${d.state} M&E Planner: ${fmt(d.mStud)}</title></rect>
+      <rect x="${x0 + (bw + 2)*2}" y="${padT + plotH - hV}" width="${bw}" height="${hV}" rx="2" fill="#059669"><title>${d.state} Visited: ${fmt(vis)}</title></rect>
+      <text x="${x0 + bw*1.6}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)">${shortName}</text>
+    `;
+  }).join("");
+
+  $("chartStateBars").innerHTML = `<svg viewBox="0 0 ${W} ${H}">${gridLines}${barsSvg}</svg>`;
+
+  // 2. Weekly Learner Launch Trend (Area + Line SVG)
+  const wMax = 900;
+  const pts = WEEKLY_TREND.map((d, i) => {
+    const x = padL + (i / (WEEKLY_TREND.length - 1)) * plotW;
+    const y = padT + plotH - (d.val / wMax) * plotH;
+    return { x, y, ...d };
+  });
+  const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+  const area = `${padL},${padT + plotH} ${poly} ${pts[pts.length-1].x},${padT + plotH}`;
+  const wGrid = [0, 300, 600, 900].map(v => {
+    const y = padT + plotH - (v / wMax) * plotH;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>
+            <text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--text-subtle)">${v}</text>`;
+  }).join("");
+  const dots = pts.map((p, i) => `
+    <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#7c3aed" stroke="var(--surface)" stroke-width="1.5">
+      <title>${p.w}: ${p.val} learners</title>
+    </circle>
+    ${i % 3 === 0 ? `<text x="${p.x}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--text-subtle)">${p.w}</text>` : ''}
+  `).join("");
+
+  $("chartWeeklyTrend").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}">
+      <defs>
+        <linearGradient id="wkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${wGrid}
+      <polygon points="${area}" fill="url(#wkGrad)"/>
+      <polyline points="${poly}" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+      ${dots}
+    </svg>
+  `;
+
+  // 3. Dual Donut Charts (M&E Coverage + LLF vs ORION Active Share)
+  const comp = rows.filter(r => r.status === "Completed").length;
+  const tot = rows.length || 1;
+  const compPct = (comp / tot) * 100;
+  const r = 34, c = 2 * Math.PI * r;
+  const compDash = (compPct / 100) * c;
+
+  // LLF vs ORION active (3755 vs 1395 = 72.9% vs 27.1%)
+  const llfDash = 0.729 * c;
+
+  $("chartDonuts").innerHTML = `
+    <svg viewBox="0 0 280 155">
+      <g transform="translate(70, 68)">
+        <circle r="${r}" fill="none" stroke="var(--border)" stroke-width="11"/>
+        <circle r="${r}" fill="none" stroke="#059669" stroke-width="11"
+          stroke-dasharray="${compDash} ${c}" transform="rotate(-90)"/>
+        <text y="4" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">${compPct.toFixed(0)}%</text>
+        <text y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">M&amp;E Visited (${comp}/${tot})</text>
+      </g>
+      <g transform="translate(210, 68)">
+        <circle r="${r}" fill="none" stroke="#f59e0b" stroke-width="11"/>
+        <circle r="${r}" fill="none" stroke="#2563eb" stroke-width="11"
+          stroke-dasharray="${llfDash} ${c}" transform="rotate(-90)"/>
+        <text y="4" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">73%</text>
+        <text y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">LLF (73%) vs ORION (27%)</text>
+      </g>
+    </svg>
+  `;
+}
+
+// === INTERACTIONS ===
+function updateAll() {
+  const rows = getFiltered();
+  renderKPIs(rows);
+  renderRegions();
+  renderGantt();
+  renderCharts(rows);
+  renderVisualCharts(rows);
+  renderPlanner(rows);
+  renderTrainers();
+}
+
+window.toggleRegionFilter = function(reg) {
+  state.region = state.region === reg ? "ALL" : reg;
+  $("fRegion").value = state.region;
+  updateAll();
+};
+
+window.openModal = function(visitId) {
+  const r = INSTITUTIONS.find(x => x.visitId === visitId);
+  if (!r) return;
+  $("mIds").textContent = `${r.visitId} • ${r.id} • ${r.hubSpoke.toUpperCase()}`;
+  $("mTitle").textContent = r.name;
+  $("mBody").innerHTML = `
+    <div class="detail-box"><div class="detail-label">Region &amp; District</div>${r.region} — ${r.district}</div>
+    <div class="detail-box"><div class="detail-label">Programme &amp; Scale</div>${r.programme} • ${r.batches} Batches • <strong>${fmt(r.students)} Students</strong></div>
+    <div class="detail-box"><div class="detail-label">State Coordinator</div>${r.coordinator}</div>
+    <div class="detail-box"><div class="detail-label">M&amp;E Owner / Status</div>${r.owner} • ${statusBadge(r)}</div>
+    <div class="detail-box"><div class="detail-label">Earliest Batch Start</div>${r.earliestStart}</div>
+    <div class="detail-box"><div class="detail-label">Actual Visit &amp; Report</div>${r.actualDate || 'Not yet'} • Report: ${r.report}</div>
+    <div class="detail-box full"><div class="detail-label">Trainer(s) &amp; Contact</div>${r.trainers.split(",").map(tr => {
+      const clean = tr.trim();
+      const found = TRAINER_DIRECTORY.find(x => clean.toLowerCase().includes(x.name.split(" ")[0].toLowerCase()) && clean.toLowerCase().includes(x.name.split(" ").slice(-1)[0].toLowerCase()));
+      return found ? `${clean} (📞 ${found.phone})` : clean;
+    }).join(" • ")}</div>
+    <div class="detail-box full"><div class="detail-label">Validation Gates</div>${valPill(r.batchRunning, 'Batch Running')} ${valPill(r.coordValid, 'Coordinator Validated')} ${valPill(r.collegeConf, 'College Confirmed')}</div>
+    ${r.obs ? `<div class="detail-box full"><div class="detail-label">Observations / Data Notes</div>${r.obs}</div>` : ''}
+    <div class="detail-box full"><div class="detail-label">Next Step</div><strong>${r.nextStep}</strong></div>
+  `;
+  $("detailDialog").showModal();
+};
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.dataset.tab;
+    ["overview", "planner", "crosscheck", "trainers", "leadership", "history"].forEach(id => {
+      $("tab-" + id).classList.toggle("hidden", id !== t);
+    });
+  });
+});
+
+// Filters
+$("fSearch").addEventListener("input", e => { state.search = e.target.value; updateAll(); });
+$("fRegion").addEventListener("change", e => { state.region = e.target.value; updateAll(); });
+$("fType").addEventListener("change", e => { state.hubSpoke = e.target.value; updateAll(); });
+$("fProg").addEventListener("change", e => { state.programme = e.target.value; updateAll(); });
+$("fStatus").addEventListener("change", e => { state.status = e.target.value; updateAll(); });
+$("btnReset").addEventListener("click", () => {
+  state = { ...state, search: "", region: "ALL", hubSpoke: "ALL", programme: "ALL", status: "ALL" };
+  $("fSearch").value = "";
+  $("fRegion").value = "ALL";
+  $("fType").value = "ALL";
+  $("fProg").value = "ALL";
+  $("fStatus").value = "ALL";
+  updateAll();
+});
+
+// Table Sorting
+document.querySelectorAll("#plannerTable thead th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.sort;
+    if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+    else { state.sortKey = key; state.sortAsc = true; }
+    renderPlanner(getFiltered());
+  });
+});
+
+// Modal Close
+$("mClose").addEventListener("click", () => $("detailDialog").close());
+$("detailDialog").addEventListener("click", e => {
+  if (e.target === $("detailDialog")) $("detailDialog").close();
+});
+
+// Theme Toggle
+$("btnTheme").addEventListener("click", () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  $("btnTheme").textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+});
+
+// CSV Export
+$("btnExportCsv").addEventListener("click", () => {
+  const rows = getFiltered();
+  const headers = ["Visit ID","Institution ID","Institution Name","Region","District","Hub/Spoke","Programme","Batches","Students","Coordinator","Status","Actual Date","Report Submitted","Next Step"];
+  const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [headers.join(","), ...rows.map(r => [
+    r.visitId, r.id, r.name, r.region, r.district, r.hubSpoke, r.programme, r.batches, r.students, r.coordinator, r.status, r.actualDate, r.report, r.nextStep
+  ].map(esc).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "LLF_ME_Visit_Planner_Filtered.csv";
+  a.click();
+});
+
+// Init
+renderCrossCheck();
+renderLeadership();
+renderHistory();
+updateAll();
+</script>
+</body>
+</html>
